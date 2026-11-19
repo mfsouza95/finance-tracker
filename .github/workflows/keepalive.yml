@@ -32,14 +32,21 @@ jobs:
           # every one reaches Postgres (RLS is evaluated inside the DB).
           # A gateway-answered response (e.g. /auth/v1/health) would return
           # 200 without counting as database activity.
+          # A transient 5xx (cold project waking, edge blip) shouldn't fail
+          # the run — retry each table before giving up.
           for table in profiles months categories; do
-            code=$(curl -s -o /dev/null -w "%{http_code}" \
-              -H "apikey: $SUPABASE_PUBLISHABLE_KEY" \
-              -H "Authorization: Bearer $SUPABASE_PUBLISHABLE_KEY" \
-              "${SUPABASE_URL%/}/rest/v1/${table}?select=user_id&limit=1")
-            echo "GET ${table}: HTTP $code"
-            case "$code" in
-              2*) ;;
-              *) echo "::error::Ping failed on ${table} with HTTP $code"; exit 1 ;;
-            esac
+            ok=
+            for attempt in 1 2 3; do
+              code=$(curl -s -o /dev/null -w "%{http_code}" \
+                -H "apikey: $SUPABASE_PUBLISHABLE_KEY" \
+                -H "Authorization: Bearer $SUPABASE_PUBLISHABLE_KEY" \
+                "${SUPABASE_URL%/}/rest/v1/${table}?select=user_id&limit=1")
+              echo "GET ${table} (attempt ${attempt}): HTTP $code"
+              case "$code" in 2*) ok=1; break ;; esac
+              sleep 15
+            done
+            if [ -z "$ok" ]; then
+              echo "::error::Ping failed on ${table} after 3 attempts"
+              exit 1
+            fi
           done
