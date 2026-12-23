@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { z } from 'zod'
+import type { z } from 'zod/mini'
 import { zodResolver } from '@hookform/resolvers/zod'
 
 import { Button } from '@/components/ui/button'
@@ -8,12 +8,8 @@ import { Input } from '@/components/ui/input'
 import { supabase } from '@/lib/supabase'
 
 import { MoneyRain } from './MoneyRain'
+import { emailSchema, signInSchema as schema } from './schemas'
 
-const schema = z.object({
-  email: z.email('Informe um e-mail válido'),
-  password: z.string().min(6, 'A senha deve ter pelo menos 6 caracteres'),
-  confirmPassword: z.string().optional(),
-})
 type FormData = z.infer<typeof schema>
 
 type Mode = 'signin' | 'signup'
@@ -76,7 +72,7 @@ export function SignInPage() {
     setError(null)
     setNotice(null)
     const email = getValues('email')
-    const parsed = z.email().safeParse(email)
+    const parsed = emailSchema.safeParse(email)
     if (!parsed.success) {
       setError('Informe um e-mail válido para receber o link')
       return
@@ -98,7 +94,7 @@ export function SignInPage() {
     setError(null)
     setNotice(null)
     const email = getValues('email')
-    const parsed = z.email().safeParse(email)
+    const parsed = emailSchema.safeParse(email)
     if (!parsed.success) {
       setError('Informe seu e-mail para redefinir a senha')
       return

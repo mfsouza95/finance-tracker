@@ -38,19 +38,19 @@ const CASES: Array<[net: number, ep: number, fp: number, ip: number]> = [
 ]
 
 describe('computeBuckets', () => {
-  it.each(CASES)(
-    'net %i split %i/%i/%i: floor math, non-negative, sums to net',
-    (net, ep, fp, ip) => {
-      const b = computeBuckets(net, { essentialPct: ep, funPct: fp, investPct: ip })
-      expect(b.essential).toBe(Math.floor((net * ep) / 100))
-      expect(b.fun).toBe(Math.floor((net * fp) / 100))
-      expect(b.invest).toBe(net - b.essential - b.fun)
-      expect(b.essential).toBeGreaterThanOrEqual(0)
-      expect(b.fun).toBeGreaterThanOrEqual(0)
-      expect(b.invest).toBeGreaterThanOrEqual(0)
-      expect(b.essential + b.fun + b.invest).toBe(net)
-    },
-  )
+  it('matches the SQL rounding cases and conserves every cent', () => {
+    for (const [net, ep, fp, ip] of CASES) {
+      const split = { essentialPct: ep, funPct: fp, investPct: ip }
+      const essential = Math.floor((net * ep) / 100)
+      const fun = Math.floor((net * fp) / 100)
+      const actual = computeBuckets(net, split)
+      expect.soft(actual, `net ${net}, split ${ep}/${fp}/${ip}`).toEqual({
+        essential,
+        fun,
+        invest: net - essential - fun,
+      })
+    }
+  })
 
   it('60/20/20 on 10007 (remainder to invest)', () => {
     expect(computeBuckets(10007, SPLIT_PRESETS['60/20/20'])).toEqual({

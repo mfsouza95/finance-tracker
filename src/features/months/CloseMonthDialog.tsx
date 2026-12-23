@@ -12,38 +12,17 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
-import { computeBuckets, expectedInvestment, parseBrlToCents } from '@/lib/money'
-import { useEntries } from '@/features/entries/hooks'
-import { extrasTotal, useExtras } from '@/features/extras/hooks'
+import { parseBrlToCents } from '@/lib/money'
 
 import { useCloseMonth, type Month } from './hooks'
 
-// close_month is one-way: writes month_summaries and makes the month
-// read-only. The invested amount defaults to the expected investment and is
-// confirmed by the user (domain rule 9).
-export function CloseMonthDialog({ month }: { month: Month }) {
-  const { data: entries } = useEntries(month.id)
-  const { data: extras } = useExtras(month.id)
+// Reuse the live estimate displayed by MonthSummary.
+export function CloseMonthDialog({ month, expected }: { month: Month; expected: number }) {
   const closeMonth = useCloseMonth()
   const [open, setOpen] = useState(false)
   const [invested, setInvested] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
 
-  const buckets = computeBuckets(month.net_income_cents, {
-    essentialPct: month.essential_pct,
-    funPct: month.fun_pct,
-    investPct: month.invest_pct,
-  })
-  const spent = { essential: 0, fun: 0 }
-  for (const e of entries ?? []) {
-    spent[e.bucket] += e.amount_cents
-  }
-  const expected = expectedInvestment(
-    buckets,
-    spent.essential,
-    spent.fun,
-    extrasTotal(extras),
-  )
   const investedDefault =
     expected > 0 ? (expected / 100).toFixed(2).replace('.', ',') : '0,00'
 

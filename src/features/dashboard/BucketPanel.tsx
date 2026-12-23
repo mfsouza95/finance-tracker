@@ -1,13 +1,10 @@
 import { BucketCard } from '@/components/BucketCard'
 import { EmptyState } from '@/components/EmptyState'
 import { computeBuckets } from '@/lib/money'
-import {
-  CategoryManager,
-} from '@/features/categories/CategoryManager'
+import { CategoryManager } from '@/features/categories/CategoryManager'
 import { useCategories, type Bucket } from '@/features/categories/hooks'
-import {
-  CategoryGroup,
-} from '@/features/entries/CategoryGroup'
+import { CategoryGroup } from '@/features/entries/CategoryGroup'
+import { groupEntries } from '@/features/entries/groupEntries'
 import { useEntries } from '@/features/entries/hooks'
 import { extrasTotal, useExtras } from '@/features/extras/hooks'
 import type { Month } from '@/features/months/hooks'
@@ -34,10 +31,9 @@ export function BucketPanel({ month, bucket, title }: BucketPanelProps) {
     buckets[bucket] + (bucket === 'fun' ? extrasTotal(extras) : 0)
 
   const bucketEntries = (entries ?? []).filter((e) => e.bucket === bucket)
-  const uncategorized = bucketEntries.filter((e) => e.category_id === null)
   const spent = bucketEntries.reduce((acc, e) => acc + e.amount_cents, 0)
   const bucketCategories = (categories ?? []).filter((c) => c.bucket === bucket)
-  const activeCategories = bucketCategories.filter((c) => !c.archived)
+  const groups = groupEntries(bucketEntries, bucketCategories)
 
   return (
     <BucketCard
@@ -51,35 +47,21 @@ export function BucketPanel({ month, bucket, title }: BucketPanelProps) {
         ) : undefined
       }
     >
-      {activeCategories.length === 0 && uncategorized.length === 0 ? (
+      {groups.size === 0 ? (
         <EmptyState
           title="Nenhuma categoria"
           description="Crie categorias para organizar os gastos deste pote."
         />
       ) : (
         <div className="flex flex-col">
-          {activeCategories.map((c) => (
+          {Array.from(groups, ([id, group]) => (
             <CategoryGroup
-              key={c.id}
-              category={c}
-              entries={bucketEntries.filter((e) => e.category_id === c.id)}
+              key={id ?? 'uncategorized'}
+              name={group.name}
+              entries={group.entries}
               editable={isOpen}
             />
           ))}
-          {uncategorized.length > 0 && (
-            <CategoryGroup
-              category={{
-                id: '',
-                user_id: '',
-                bucket,
-                name: 'Sem categoria',
-                archived: false,
-                created_at: '',
-              }}
-              entries={uncategorized}
-              editable={isOpen}
-            />
-          )}
         </div>
       )}
     </BucketCard>

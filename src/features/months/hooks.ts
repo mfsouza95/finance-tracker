@@ -82,7 +82,7 @@ export function useUpdateMonth() {
       if (error) throw error
       return data
     },
-    onSuccess: () => qc.invalidateQueries(),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['months'] }),
   })
 }
 

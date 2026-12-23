@@ -39,7 +39,7 @@ export function useFundBalances() {
   })
 }
 
-/** Fund-linked entries (deposits and spends) for a month. */
+/** Bank spends for a month. */
 export function useFundEntries(monthId: string | undefined) {
   return useQuery({
     enabled: monthId !== undefined,
@@ -47,8 +47,9 @@ export function useFundEntries(monthId: string | undefined) {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('entries')
-        .select('*')
+        .select('id, month_id, fund_id, fund_flow, amount_cents, paid_on, note')
         .eq('month_id', monthId!)
+        .eq('fund_flow', 'out')
         .not('fund_id', 'is', null)
         .order('paid_on')
       if (error) throw error
@@ -121,9 +122,9 @@ export function useDepositToFund() {
       })
       if (error) throw error
     },
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['entries'] })
-      qc.invalidateQueries({ queryKey: ['fund_entries'] })
+    onSuccess: (_, { monthId, fundId }) => {
+      qc.invalidateQueries({ queryKey: ['entries', monthId] })
+      qc.invalidateQueries({ queryKey: ['fund_history', fundId] })
       qc.invalidateQueries({ queryKey: ['fund_balances'] })
       qc.invalidateQueries({ queryKey: ['categories'] })
     },
@@ -139,7 +140,7 @@ export function useFundHistory(fundId: string | undefined) {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('entries')
-        .select('*')
+        .select('id, paid_on, note, fund_flow, amount_cents')
         .eq('fund_id', fundId!)
         .order('paid_on', { ascending: false })
       if (error) throw error

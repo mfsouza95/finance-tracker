@@ -30,10 +30,28 @@ jobs:
       SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET: ci-dummy-secret
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      # Compare the complete push or PR merge, including deletions. Unknown
+      # base or diff errors fall back to running the full database suite.
+      - name: Check whether only UI or documentation changed
+        id: scope
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if git diff --quiet --no-renames "$BASE" HEAD -- . \
+            ':(exclude,glob)src/**/*.tsx' ':(exclude,glob)src/**/*.css' \
+            ':(exclude)src/assets/**' ':(exclude)public/**' \
+            ':(exclude)index.html' ':(exclude)docs/**' ':(exclude)*.md'; then
+            echo "ui_only=true" >> "$GITHUB_OUTPUT"
+          fi
       # Pin to the version that generated config.toml — older CLIs fail to
       # parse newer config keys.
       - uses: supabase/setup-cli@v1
+        if: steps.scope.outputs.ui_only != 'true'
         with:
           version: 2.119.0
       - run: supabase db start
+        if: steps.scope.outputs.ui_only != 'true'
       - run: supabase test db
+        if: steps.scope.outputs.ui_only != 'true'

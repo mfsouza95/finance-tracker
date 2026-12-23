@@ -3,10 +3,14 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { Tables } from '@/lib/database.types'
 import { supabase } from '@/lib/supabase'
 
-export type Entry = Tables<'entries'>
-export type EntryWithCategory = Entry & {
+import { refreshEntry } from './refreshEntry'
+
+type Entry = Pick<Tables<'entries'>,
+  | 'id' | 'month_id' | 'category_id' | 'bucket' | 'amount_cents' | 'paid_on'
+  | 'note' | 'fund_id' | 'fund_flow' | 'installment_index'
+>
+export type BucketEntry = Entry & {
   bucket: NonNullable<Entry['bucket']>
-  categories: Pick<Tables<'categories'>, 'name' | 'bucket'> | null
   recurring_templates: Pick<Tables<'recurring_templates'>, 'installments_total'> | null
 }
 
@@ -16,16 +20,17 @@ export type EntryWithCategory = Entry & {
 export function useEntries(monthId: string | undefined) {
   return useQuery({
     enabled: monthId !== undefined,
-    queryKey: ['entries', monthId],
+    queryKey: ['entries', monthId, 'newest'],
     queryFn: async () => {
       const { data, error } = await supabase
         .from('entries')
-        .select('*, categories(name, bucket), recurring_templates(installments_total)')
+        .select('id, month_id, category_id, bucket, amount_cents, paid_on, note, fund_id, fund_flow, installment_index, recurring_templates(installments_total)')
         .eq('month_id', monthId!)
         .not('bucket', 'is', null)
-        .order('paid_on')
+        .order('created_at', { ascending: false })
+        .order('id', { ascending: false })
       if (error) throw error
-      return data as EntryWithCategory[]
+      return data as BucketEntry[]
     },
   })
 }
@@ -59,33 +64,47 @@ export function useAddEntry() {
           fund_flow: vars.fundId ? 'out' : null,
           bucket: vars.bucket ?? null,
         })
-        .select()
+        .select('month_id, fund_id, fund_flow')
         .single()
       if (error) throw error
       return data
     },
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['entries'] })
-      qc.invalidateQueries({ queryKey: ['fund_entries'] })
-      qc.invalidateQueries({ queryKey: ['fund_balances'] })
-    },
+    onSuccess: (entry) => refreshEntry(qc, entry),
   })
 }
 
 export function useDeleteEntry() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: async (entryId: string) => {
+    mutationFn: async (entry: Pick<Entry, 'id' | 'month_id' | 'fund_id' | 'fund_flow'>) => {
       const { error } = await supabase
         .from('entries')
         .delete()
-        .eq('id', entryId)
+        .eq('id', entry.id)
       if (error) throw error
+      return entry
     },
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['entries'] })
-      qc.invalidateQueries({ queryKey: ['fund_entries'] })
-      qc.invalidateQueries({ queryKey: ['fund_balances'] })
+    onSuccess: (entry) => refreshEntry(qc, entry),
+  })
+}
+
+export function useEditEntryNote() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async ({ id, note }: { id: string; note: string }) => {
+      const { data, error } = await supabase
+        .from('entries')
+        .update({ note: note.trim() || null })
+        .eq('id', id)
+        .select('month_id, fund_id, fund_flow')
+        .single()
+      if (error) throw error
+      return data
+    },
+    onSuccess: ({ month_id, fund_id, fund_flow }) => {
+      const list = fund_flow === 'out' ? 'fund_entries' : 'entries'
+      void qc.invalidateQueries({ queryKey: [list, month_id] })
+      if (fund_id) void qc.invalidateQueries({ queryKey: ['fund_history', fund_id] })
     },
   })
 }

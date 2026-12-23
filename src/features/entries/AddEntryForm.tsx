@@ -1,5 +1,5 @@
 import { useForm } from 'react-hook-form'
-import { z } from 'zod'
+import type { z } from 'zod/mini'
 import { zodResolver } from '@hookform/resolvers/zod'
 
 import { Button } from '@/components/ui/button'
@@ -8,9 +8,10 @@ import { todayInMonthISO } from '@/lib/dates'
 import { parseBrlToCents } from '@/lib/money'
 import type { Month } from '@/features/months/hooks'
 import type { Category } from '@/features/categories/hooks'
-import { useSession } from '@/features/auth/useSession'
+import { useUserId } from '@/features/auth/useSession'
 import { useFunds } from '@/features/funds/hooks'
 
+import { entrySchema } from './entrySchema'
 import { useAddEntry } from './hooks'
 
 interface AddEntryFormProps {
@@ -25,29 +26,12 @@ interface AddEntryFormProps {
 const FUND_PREFIX = 'fund:'
 const UNCAT_PREFIX = 'uncat:'
 
+type FormData = z.infer<typeof entrySchema>
+
 export function AddEntryForm({ month, categories, onDone }: AddEntryFormProps) {
-  const { session } = useSession()
+  const userId = useUserId()
   const addEntry = useAddEntry()
   const { data: banks } = useFunds('bank')
-
-  // Dates are free-form on purpose: the month is a labelled budget bucket,
-  // and any paid_on can be recorded into it (fatura months don't track the
-  // calendar).
-  const schema = z.object({
-    categoryId: z.string().min(1, 'Escolha um pote ou categoria'),
-    amount: z
-      .string()
-      .refine(
-        (s) => {
-          const c = parseBrlToCents(s)
-          return c !== null && c > 0
-        },
-        { message: 'Informe um valor válido (ex.: 25,90)' },
-      ),
-    paidOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Informe uma data'),
-    note: z.string(),
-  })
-  type FormData = z.infer<typeof schema>
 
   const active = categories.filter((c) => !c.archived)
   const activeBanks = (banks ?? []).filter((b) => b.active)
@@ -57,7 +41,7 @@ export function AddEntryForm({ month, categories, onDone }: AddEntryFormProps) {
     reset,
     formState: { errors },
   } = useForm<FormData>({
-    resolver: zodResolver(schema),
+    resolver: zodResolver(entrySchema),
     defaultValues: {
       categoryId: '',
       amount: '',
@@ -68,12 +52,12 @@ export function AddEntryForm({ month, categories, onDone }: AddEntryFormProps) {
 
   const submit = (data: FormData) => {
     const cents = parseBrlToCents(data.amount)
-    if (cents === null || !session) return
+    if (cents === null) return
     const isFund = data.categoryId.startsWith(FUND_PREFIX)
     const isUncat = data.categoryId.startsWith(UNCAT_PREFIX)
     addEntry.mutate(
       {
-        userId: session.user.id,
+        userId,
         monthId: month.id,
         amountCents: cents,
         paidOn: data.paidOn,

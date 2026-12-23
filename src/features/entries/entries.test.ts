@@ -1,0 +1,63 @@
+import { QueryClient } from '@tanstack/react-query'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { describe, expect, it } from 'vitest'
+
+import { groupEntries } from './groupEntries'
+import { entrySchema } from './entrySchema'
+import { refreshEntry } from './refreshEntry'
+
+it('validates expense fields through the React Hook Form resolver', async () => {
+  const resolve = zodResolver(entrySchema)
+  const options = { fields: {}, shouldUseNativeValidation: false }
+  const valid = { categoryId: 'uncat:fun', paidOn: '2026-11-03', amount: '25,90', note: '' }
+  expect((await resolve(valid, {}, options)).values).toEqual(valid)
+  const invalid = { ...valid, categoryId: '', paidOn: '', amount: '0' }
+  const { errors } = await resolve(invalid, {}, options)
+  expect(errors.amount?.message).toBe('Informe um valor válido (ex.: 25,90)')
+  expect(errors.categoryId?.message).toBe('Escolha um pote ou categoria')
+  expect(errors.paidOn?.message).toBe('Informe uma data')
+})
+
+describe('groupEntries', () => {
+  it('ranks groups by newest insertion and keeps empty categories last', () => {
+    const categories = ['a', 'b', 'c', 'd', 'hidden'].map((id) => ({
+      id, name: id, archived: id === 'hidden',
+    }))
+    const rows = ['c', null, 'b', 'c', 'hidden'].map((category_id, id) => ({ category_id, id }))
+    const groups = groupEntries(rows, categories)
+    expect([...groups.keys()]).toEqual(['c', null, 'b', 'a', 'd'])
+    expect(groups.get('c')?.entries).toEqual([rows[0], rows[3]])
+    expect(groups.get(null)).toEqual({ name: 'Sem categoria', entries: [rows[1]] })
+    expect(groups.get('a')?.entries).toEqual([])
+    expect([...groupEntries(rows.slice(1), categories).keys()]).toEqual([null, 'b', 'c', 'a', 'd'])
+    expect(groupEntries([], []).size).toBe(0)
+  })
+})
+
+describe('refreshEntry', () => {
+  const month = ['entries', 'current']
+  const bank = ['fund_entries', 'current']
+  const balances = ['fund_balances']
+  const counts = ['fund_spend_counts']
+  const history = ['fund_history', 'bank']
+
+  it.each([
+    { flow: null, expected: [month] },
+    { flow: 'in' as const, expected: [month, balances, history] },
+    { flow: 'out' as const, expected: [bank, balances, counts, history] },
+  ])('invalidates only affected queries for flow $flow', ({ flow, expected }) => {
+    const client = new QueryClient()
+    const keys = [
+      month, bank, balances, counts, history,
+      ['entries', 'older'], ['fund_entries', 'older'], ['fund_history', 'other'],
+    ]
+    for (const key of keys) client.setQueryData(key, [])
+    refreshEntry(client, {
+      month_id: 'current',
+      fund_id: flow ? 'bank' : null,
+      fund_flow: flow,
+    })
+    expect(keys.filter((key) => client.getQueryState(key)?.isInvalidated)).toEqual(expected)
+    client.clear()
+  })
+})

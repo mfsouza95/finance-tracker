@@ -66,7 +66,11 @@ export function useCreateTemplate() {
       if (error) throw error
       return data
     },
-    onSuccess: () => qc.invalidateQueries(),
+    onSuccess: () => Promise.all([
+      qc.invalidateQueries({ queryKey: ['recurring_templates'] }),
+      // Creating a template can backfill multiple open months.
+      qc.invalidateQueries({ queryKey: ['entries'] }),
+    ]),
   })
 }
 
@@ -82,6 +86,6 @@ export function useSetTemplateActive() {
         .eq('id', vars.templateId)
       if (error) throw error
     },
-    onSuccess: () => qc.invalidateQueries(),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['recurring_templates'] }),
   })
 }

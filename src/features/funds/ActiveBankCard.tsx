@@ -4,7 +4,8 @@ import { ChevronLeft, ChevronRight, Trash2 } from 'lucide-react'
 import { EmptyState } from '@/components/EmptyState'
 import { Money } from '@/components/Money'
 import { Button } from '@/components/ui/button'
-import { monthLabel } from '@/lib/dates'
+import { formatISODateShort, monthLabel } from '@/lib/dates'
+import { EditNoteDialog } from '@/features/entries/EditNoteDialog'
 import { useDeleteEntry } from '@/features/entries/hooks'
 import type { Month } from '@/features/months/hooks'
 
@@ -20,7 +21,6 @@ import {
 export function ActiveBankCard({ month }: { month: Month }) {
   const { data: banks } = useFunds('bank')
   const { data: balances } = useFundBalances()
-  const { data: fundEntries } = useFundEntries(month.id)
   const deleteEntry = useDeleteEntry()
   const [index, setIndex] = useState(0)
   const isOpen = month.status === 'open'
@@ -28,6 +28,7 @@ export function ActiveBankCard({ month }: { month: Month }) {
   const active = (banks ?? []).filter((b) => b.active)
   const bank = active[index % Math.max(active.length, 1)]
 
+  const { data: fundEntries } = useFundEntries(bank ? month.id : undefined)
   const spends = bank
     ? (fundEntries ?? []).filter(
         (e) => e.fund_id === bank.id && e.fund_flow === 'out',
@@ -100,13 +101,13 @@ export function ActiveBankCard({ month }: { month: Month }) {
                   className="flex items-center justify-between gap-2 text-sm"
                 >
                   <span className="text-muted-foreground">
-                    {e.paid_on.split('-')[2]}/
-                    {e.paid_on.split('-')[1]}
+                    {formatISODateShort(e.paid_on)}
                   </span>
                   <span className="flex-1 truncate text-muted-foreground">
                     {e.note ?? bank.name}
                   </span>
                   <Money cents={e.amount_cents} size="sm" tone="negative" />
+                  {isOpen && <EditNoteDialog entry={e} />}
                   {isOpen && (
                     <Button
                       variant="ghost"
@@ -114,7 +115,7 @@ export function ActiveBankCard({ month }: { month: Month }) {
                       aria-label="Excluir entrada"
                       onClick={() => {
                         if (confirm('Excluir esta entrada?')) {
-                          deleteEntry.mutate(e.id)
+                          deleteEntry.mutate(e)
                         }
                       }}
                     >

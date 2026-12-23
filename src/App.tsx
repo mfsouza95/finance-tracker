@@ -3,7 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AppLayout } from '@/app/AppLayout'
 import { ResetPasswordPage } from '@/features/auth/ResetPasswordPage'
 import { SignInPage } from '@/features/auth/SignInPage'
-import { useSession } from '@/features/auth/useSession'
+import { UserIdContext, useSession } from '@/features/auth/useSession'
 import { Dashboard } from '@/features/dashboard/Dashboard'
 import { BanksPage } from '@/features/funds/BanksPage'
 import { PiggyPage } from '@/features/funds/PiggyPage'
@@ -23,18 +23,20 @@ export default function App() {
     return <SignInPage />
   }
   return (
-    <BrowserRouter>
-      <SelectedMonthProvider>
-        <Routes>
-          <Route element={<AppLayout />}>
-            <Route index element={<Dashboard />} />
-            <Route path="historico" element={<HistoryPage />} />
-            <Route path="reservas" element={<BanksPage />} />
-            <Route path="cofrinhos" element={<PiggyPage />} />
-          </Route>
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </SelectedMonthProvider>
-    </BrowserRouter>
+    <UserIdContext.Provider value={session.user.id}>
+      <BrowserRouter>
+        <SelectedMonthProvider>
+          <Routes>
+            <Route element={<AppLayout />}>
+              <Route index element={<Dashboard />} />
+              <Route path="historico" element={<HistoryPage />} />
+              <Route path="reservas" element={<BanksPage />} />
+              <Route path="cofrinhos" element={<PiggyPage />} />
+            </Route>
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </SelectedMonthProvider>
+      </BrowserRouter>
+    </UserIdContext.Provider>
   )
 }

@@ -11,7 +11,7 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
-import { useSession } from '@/features/auth/useSession'
+import { useUserId } from '@/features/auth/useSession'
 
 import {
   useAddCategory,
@@ -26,7 +26,7 @@ interface CategoryManagerProps {
 }
 
 export function CategoryManager({ bucket, categories }: CategoryManagerProps) {
-  const { session } = useSession()
+  const userId = useUserId()
   const addCategory = useAddCategory()
   const setArchived = useSetCategoryArchived()
   const [name, setName] = useState('')
@@ -37,10 +37,10 @@ export function CategoryManager({ bucket, categories }: CategoryManagerProps) {
 
   const submit = () => {
     const trimmed = name.trim()
-    if (!trimmed || !session) return
+    if (!trimmed) return
     setError(null)
     addCategory.mutate(
-      { userId: session.user.id, bucket, name: trimmed },
+      { userId, bucket, name: trimmed },
       {
         onSuccess: () => setName(''),
         onError: (e) =>

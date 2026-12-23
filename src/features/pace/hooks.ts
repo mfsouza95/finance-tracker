@@ -4,7 +4,7 @@ import type { Tables, TablesInsert } from '@/lib/database.types'
 import { computeBuckets } from '@/lib/money'
 import { supabase } from '@/lib/supabase'
 import { loadPeriod } from './loadPeriod'
-import type { EntryWithCategory } from '@/features/entries/hooks'
+import type { BucketEntry } from '@/features/entries/hooks'
 import type { Month } from '@/features/months/hooks'
 
 import {
@@ -30,7 +30,7 @@ const SCOPES: PaceScope[] = ['all', 'essential', 'fun']
 // from zero instead of re-charging what was already spent in the window.
 function currentRows(
   month: Month,
-  entries: EntryWithCategory[],
+  entries: BucketEntry[],
   extrasCents: number,
   userId: string,
   today: string,
@@ -78,7 +78,7 @@ function currentRows(
 
 interface PaceVars {
   month: Month
-  entries: EntryWithCategory[]
+  entries: BucketEntry[]
   extrasCents: number
 }
 

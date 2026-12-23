@@ -123,7 +123,7 @@ export function MonthSummary({ month }: { month: Month }) {
           <>
             <MonthSettingsDialog month={month} />
             <ExtrasDialog month={month} />
-            <CloseMonthDialog month={month} />
+            <CloseMonthDialog month={month} expected={expected} />
           </>
         ) : (
           <>

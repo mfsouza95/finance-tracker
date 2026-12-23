@@ -45,21 +45,21 @@ export function useAddExtra() {
       if (error) throw error
       return data
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['extras'] }),
+    onSuccess: (_, { monthId }) => qc.invalidateQueries({ queryKey: ['extras', monthId] }),
   })
 }
 
 export function useDeleteExtra() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: async (extraId: string) => {
+    mutationFn: async (extra: Pick<ExtraIncome, 'id' | 'month_id'>) => {
       const { error } = await supabase
         .from('extra_income')
         .delete()
-        .eq('id', extraId)
+        .eq('id', extra.id)
       if (error) throw error
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['extras'] }),
+    onSuccess: (_, extra) => qc.invalidateQueries({ queryKey: ['extras', extra.month_id] }),
   })
 }
 

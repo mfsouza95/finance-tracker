@@ -1,16 +1,14 @@
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { z } from 'zod'
+import type { z } from 'zod/mini'
 import { zodResolver } from '@hookform/resolvers/zod'
 
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { supabase } from '@/lib/supabase'
 
-const schema = z.object({
-  password: z.string().min(6, 'A senha deve ter pelo menos 6 caracteres'),
-  confirmPassword: z.string(),
-})
+import { resetPasswordSchema as schema } from './schemas'
+
 type FormData = z.infer<typeof schema>
 
 export function ResetPasswordPage({ onDone }: { onDone: () => void }) {

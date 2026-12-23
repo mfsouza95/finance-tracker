@@ -15,7 +15,7 @@ import {
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { parseBrlToCents } from '@/lib/money'
-import { useSession } from '@/features/auth/useSession'
+import { useUserId } from '@/features/auth/useSession'
 
 import type { Fund } from './hooks'
 import {
@@ -116,7 +116,7 @@ export function BankRow({
 }
 
 export function CreateFundDialog({ kind }: { kind: 'bank' | 'piggy' }) {
-  const { session } = useSession()
+  const userId = useUserId()
   const createFund = useCreateFund()
   const [open, setOpen] = useState(false)
   const [name, setName] = useState('')
@@ -127,7 +127,7 @@ export function CreateFundDialog({ kind }: { kind: 'bank' | 'piggy' }) {
 
   const submit = () => {
     const trimmed = name.trim()
-    if (!trimmed || !session) return
+    if (!trimmed) return
     let goalCents: number | undefined
     if (!isBank) {
       const c = parseBrlToCents(goal)
@@ -140,7 +140,7 @@ export function CreateFundDialog({ kind }: { kind: 'bank' | 'piggy' }) {
     setError(null)
     createFund.mutate(
       {
-        userId: session.user.id,
+        userId,
         kind,
         name: trimmed,
         goalCents,

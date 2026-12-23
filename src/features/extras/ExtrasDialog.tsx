@@ -14,7 +14,7 @@ import {
 import { Input } from '@/components/ui/input'
 import { formatISODate, todayInMonthISO } from '@/lib/dates'
 import { parseBrlToCents } from '@/lib/money'
-import { useSession } from '@/features/auth/useSession'
+import { useUserId } from '@/features/auth/useSession'
 import type { Month } from '@/features/months/hooks'
 
 import { useAddExtra, useDeleteExtra, useExtras } from './hooks'
@@ -35,8 +35,8 @@ export function ExtrasDialog({ month }: { month: Month }) {
           Extras
         </Button>
       </DialogTrigger>
-      <DialogContent>
-        <DialogHeader>
+      <DialogContent className="max-h-[90dvh] grid-cols-1 overflow-y-auto sm:max-w-xl">
+        <DialogHeader className="pr-7">
           <DialogTitle>Extras recebidos</DialogTitle>
           <DialogDescription>
             Valores fora da renda — vão 100% para o Lazer.
@@ -44,14 +44,22 @@ export function ExtrasDialog({ month }: { month: Month }) {
         </DialogHeader>
 
         {extras && extras.length > 0 ? (
-          <ul className="flex flex-col divide-y divide-border">
+          <ul className="max-h-[40dvh] min-w-0 divide-y divide-border overflow-y-auto">
             {extras.map((x) => (
-              <li key={x.id} className="flex items-center gap-2 py-1.5 text-sm">
-                <span className="text-muted-foreground w-12 shrink-0 text-xs tabular-nums">
-                  {formatISODate(x.received_on)}
-                </span>
-                <span className="flex-1 truncate">{x.note ?? '—'}</span>
-                <Money cents={x.amount_cents} size="sm" sign="sign" />
+              <li
+                key={x.id}
+                className="flex min-w-0 items-center gap-2 py-2 text-sm"
+              >
+                <div className="min-w-0 flex-1 sm:flex sm:items-center sm:gap-3">
+                  <time
+                    dateTime={x.received_on}
+                    className="block shrink-0 text-xs tabular-nums text-muted-foreground"
+                  >
+                    {formatISODate(x.received_on)}
+                  </time>
+                  <span className="min-w-0 [overflow-wrap:anywhere]">{x.note ?? '—'}</span>
+                </div>
+                <Money cents={x.amount_cents} size="sm" sign="sign" className="shrink-0" />
                 {isOpen && (
                   <Button
                     variant="ghost"
@@ -59,7 +67,7 @@ export function ExtrasDialog({ month }: { month: Month }) {
                     aria-label="Excluir extra"
                     onClick={() => {
                       if (confirm('Excluir este extra?')) {
-                        deleteExtra.mutate(x.id)
+                        deleteExtra.mutate(x)
                       }
                     }}
                   >
@@ -82,7 +90,7 @@ export function ExtrasDialog({ month }: { month: Month }) {
 }
 
 function AddExtraForm({ month }: { month: Month }) {
-  const { session } = useSession()
+  const userId = useUserId()
   const addExtra = useAddExtra()
   const [amount, setAmount] = useState('')
   const [note, setNote] = useState('')
@@ -97,11 +105,10 @@ function AddExtraForm({ month }: { month: Month }) {
       setError('Informe um valor válido (ex.: 250,00)')
       return
     }
-    if (!session) return
     setError(null)
     addExtra.mutate(
       {
-        userId: session.user.id,
+        userId,
         monthId: month.id,
         amountCents: cents,
         receivedOn,
@@ -119,7 +126,7 @@ function AddExtraForm({ month }: { month: Month }) {
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-1 gap-2 min-[390px]:grid-cols-2">
         <Input
           inputMode="decimal"
           placeholder="Valor (ex.: 250,00)"
