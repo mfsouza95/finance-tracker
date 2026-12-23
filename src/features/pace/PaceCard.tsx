@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { RotateCcw } from 'lucide-react'
 
 import { EmptyState } from '@/components/EmptyState'
@@ -14,7 +14,7 @@ import {
 } from '@/features/months/hooks'
 import { useSelectedMonth } from '@/features/months/selectedMonth'
 
-import { useEnsurePace, usePaceSnapshots, useRecalcPace } from './hooks'
+import { usePaceSnapshots, useRecalcPace } from './hooks'
 import {
   mondayOf,
   paceLeft,
@@ -30,18 +30,32 @@ import {
 // pace_snapshots; what you see is allowance − already spent in the window,
 // with a bar filling toward 100% of the allowance.
 export function PaceCard({ viewedMonth }: { viewedMonth: Month }) {
-  const { data: month } = useLatestOpenMonth()
+  const latest = useLatestOpenMonth()
+  const month = latest.data
   const { navigate } = useSelectedMonth()
-  const { data: entries } = useEntries(month?.id)
-  const { data: extras } = useExtras(month?.id)
-  const { data: snapshots } = usePaceSnapshots(month?.id)
-  const ensure = useEnsurePace()
+  const expenses = useEntries(month?.id)
+  const income = useExtras(month?.id)
   const recalc = useRecalcPace()
 
-  const today = todayISO()
+  const [today, setToday] = useState(() => todayISO())
+  useEffect(() => {
+    const refresh = () => setToday(todayISO())
+    const timer = window.setInterval(refresh, 30_000)
+    window.addEventListener('focus', refresh)
+    return () => {
+      window.clearInterval(timer)
+      window.removeEventListener('focus', refresh)
+    }
+  }, [])
+  const inputs = [latest, expenses, income]
+  const ready = inputs.every((q) => q.isSuccess && q.fetchStatus === 'idle')
+  const vars = ready && month && expenses.data && income.data
+    ? { month, entries: expenses.data, extrasCents: extrasTotal(income.data) }
+    : undefined
+  const pace = usePaceSnapshots(month?.id, vars, today)
+  const snapshots = pace.data
   const monday = mondayOf(today)
-  const extrasCents = extrasTotal(extras)
-  const monthEntries = entries ?? []
+  const monthEntries = expenses.data ?? []
 
   const snap = (kind: PaceKind, scope: PaceScope, start: string) =>
     snapshots?.find(
@@ -54,21 +68,25 @@ export function PaceCard({ viewedMonth }: { viewedMonth: Month }) {
   const dayEss = snap('day', 'essential', today)
   const dayFun = snap('day', 'fun', today)
 
-  // Write the current period's fixed figures once the inputs are in —
-  // missing rows (new day, new Monday) get created here for every scope;
-  // existing rows are never touched outside Recalcular.
-  useEffect(() => {
-    if (!month || !entries || !extras || !snapshots) return
-    const have = new Set(
-      snapshots.map((s) => `${s.scope}:${s.kind}:${s.period_start}`),
+  const failed = [...inputs, pace].filter((q) => q.isError)
+  if (failed.length || [...inputs, pace].some((q) => q.isPaused)) {
+    return (
+      <section role="alert" className="rounded-lg border border-border bg-card p-4">
+        <p>Não foi possível atualizar o ritmo. Confira sua conexão.</p>
+        <Button
+          variant="outline"
+          disabled={failed.some((q) => q.isFetching)}
+          onClick={() => {
+            for (const q of failed) {
+              if (q !== pace || vars) void q.refetch()
+            }
+          }}
+        >
+          Tentar novamente
+        </Button>
+      </section>
     )
-    const missing = (['all', 'essential', 'fun'] as PaceScope[]).some(
-      (s) =>
-        !have.has(`${s}:day:${today}`) || !have.has(`${s}:week:${monday}`),
-    )
-    if (!missing) return
-    ensure.mutate({ month, entries, extrasCents, existing: snapshots })
-  }, [month, entries, extras, snapshots, today, monday, extrasCents, ensure])
+  }
 
   if (!month) return null
 
@@ -107,6 +125,10 @@ export function PaceCard({ viewedMonth }: { viewedMonth: Month }) {
         </EmptyState>
       </section>
     )
+  }
+
+  if (!snapshots) {
+    return <p role="status" className="p-4">Carregando ritmo…</p>
   }
 
   const spentToday = spentInWindow(monthEntries, 'all', today, today)
@@ -152,20 +174,14 @@ export function PaceCard({ viewedMonth }: { viewedMonth: Month }) {
           size="icon-sm"
           aria-label="Recalcular ritmo"
           title="Recalcular com o saldo atual"
-          disabled={recalc.isPending}
-          onClick={() =>
-            month &&
-            recalc.mutate({
-              month,
-              entries: monthEntries,
-              extrasCents,
-            })
-          }
+          disabled={!vars || pace.isFetching || recalc.isPending || today !== todayISO()}
+          onClick={() => vars && recalc.mutate(vars)}
         >
           <RotateCcw className="size-3.5" />
         </Button>
       </header>
 
+      {recalc.isError && <p role="alert">Falha ao recalcular. Tente novamente.</p>}
       <div className="mt-3">
         <p className="text-sm text-muted-foreground">Diário — resta hoje</p>
         {hoje !== null ? (
