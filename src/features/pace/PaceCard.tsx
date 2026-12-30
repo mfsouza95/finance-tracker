@@ -117,7 +117,7 @@ export function PaceCard({ viewedMonth }: { viewedMonth: Month }) {
         >
           <Button
             size="lg"
-            className="mt-2 bg-negative px-6 text-background hover:bg-negative/80"
+            className="mt-2 px-6"
             onClick={() => navigate(month.year, month.month)}
           >
             Voltar para o mês atual

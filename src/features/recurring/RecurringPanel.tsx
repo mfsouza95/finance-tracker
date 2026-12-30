@@ -131,11 +131,11 @@ function TemplateRow({
 
   return (
     <li
-      className={`rounded-lg border border-border bg-card p-3 ${!t.active ? 'opacity-50' : ''}`}
+      className={`rounded-lg border border-border p-3 ${t.active ? 'bg-card' : 'bg-muted'}`}
     >
       <div className="flex items-baseline justify-between gap-2">
         <span className="truncate text-sm font-medium">{t.label}</span>
-        <Money cents={t.amount_cents} size="sm" tone="negative" />
+        <Money cents={t.amount_cents} size="sm" tone="neutral" />
       </div>
       <div className="mt-1 flex items-center justify-between gap-2">
         <span className="text-muted-foreground text-xs">

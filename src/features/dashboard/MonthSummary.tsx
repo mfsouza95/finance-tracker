@@ -97,7 +97,7 @@ export function MonthSummary({ month }: { month: Month }) {
         <div>
           <dt className="text-muted-foreground text-xs">Gasto no mês</dt>
           <dd>
-            <Money cents={totalSpent} size="sm" tone="negative" />
+            <Money cents={totalSpent} size="sm" tone="neutral" />
           </dd>
         </div>
         <div>

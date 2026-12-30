@@ -38,7 +38,7 @@ export function CategoryGroup({
         <span className="text-muted-foreground text-xs tabular-nums">
           {entries.length}
         </span>
-        <Money cents={sum} size="sm" tone="negative" />
+        <Money cents={sum} size="sm" tone="neutral" />
       </CollapsibleTrigger>
       <CollapsibleContent>
         <EntryList entries={entries} editable={editable} />
@@ -66,7 +66,7 @@ function EntryList({ entries, editable }: Omit<CategoryGroupProps, 'name'>) {
             </span>
             <span className="block truncate" title={e.note ?? undefined}>{e.note ?? '—'}</span>
           </div>
-          <Money cents={e.amount_cents} size="sm" tone="negative" />
+          <Money cents={e.amount_cents} size="sm" tone="neutral" />
           {editable && <EditEntryDialog entry={e} />}
           {editable && (
             <Button

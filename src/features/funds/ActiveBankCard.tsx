@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight, Trash2 } from 'lucide-react'
 
 import { EmptyState } from '@/components/EmptyState'
 import { Money } from '@/components/Money'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { formatISODateShort, monthLabel } from '@/lib/dates'
 import { EditEntryDialog } from '@/features/entries/EditEntryDialog'
@@ -42,8 +43,8 @@ export function ActiveBankCard({ month }: { month: Month }) {
   return (
     <section className="flex h-full flex-col gap-3 rounded-lg border border-border bg-card p-4">
       <div className="flex items-center justify-between">
-        <h2 className="text-sm font-medium tracking-wide text-muted-foreground uppercase">
-          Reserva ativa
+        <h2 className="text-sm font-semibold">
+          <Badge variant="reserve">Reserva ativa</Badge>
         </h2>
         {active.length > 1 && (
           <div className="flex items-center">
@@ -90,7 +91,7 @@ export function ActiveBankCard({ month }: { month: Month }) {
               <span className="text-xs text-muted-foreground">
                 Gasto em {label}
               </span>
-              <Money cents={spent} size="lg" tone="negative" />
+              <Money cents={spent} size="lg" tone="neutral" />
             </div>
           </div>
 
@@ -107,7 +108,7 @@ export function ActiveBankCard({ month }: { month: Month }) {
                     </span>
                     <span className="block truncate">{e.note ?? bank.name}</span>
                   </div>
-                  <Money cents={e.amount_cents} size="sm" tone="negative" />
+                  <Money cents={e.amount_cents} size="sm" tone="neutral" />
                   {isOpen && <EditEntryDialog entry={e} />}
                   {isOpen && (
                     <Button

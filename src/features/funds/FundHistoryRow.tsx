@@ -56,7 +56,7 @@ export function FundHistoryRow({
                 cents={e.fund_flow === 'in' ? e.amount_cents : -e.amount_cents}
                 size="sm"
                 sign="sign"
-                tone={e.fund_flow === 'in' ? 'positive' : 'negative'}
+                tone={e.fund_flow === 'in' ? 'positive' : 'neutral'}
               />
             </li>
           ))}

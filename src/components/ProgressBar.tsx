@@ -3,12 +3,14 @@ import { cn } from '@/lib/utils'
 interface ProgressBarProps {
   /** Fill percentage, 0–100. */
   pct: number
-  tone?: 'default' | 'positive' | 'negative'
+  tone?: 'default' | 'positive' | 'negative' | 'essential' | 'fun'
   className?: string
 }
 
 const TONES = {
   default: 'bg-foreground',
+  essential: 'bg-essential-bar',
+  fun: 'bg-fun-bar',
   positive: 'bg-positive',
   negative: 'bg-negative',
 } as const
@@ -31,7 +33,7 @@ export function ProgressBar({
       )}
     >
       <div
-        className={cn('h-full rounded-full transition-[width]', TONES[tone])}
+        className={cn('h-full rounded-full motion-safe:transition-[width] duration-150', TONES[tone])}
         style={{ width: `${pct}%` }}
       />
     </div>

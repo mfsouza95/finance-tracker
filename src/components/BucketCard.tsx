@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 import { bucketRest } from '@/lib/money'
 
+import { Badge } from './ui/badge'
 import { Money } from './Money'
 import { ProgressBar } from './ProgressBar'
 
@@ -40,15 +41,15 @@ export function BucketCard({
       )}
     >
       <header className="flex items-baseline justify-between gap-2">
-        <h2 className="text-sm font-medium tracking-wide text-muted-foreground uppercase">
-          {title}
+        <h2 className="text-sm font-semibold">
+          <Badge variant={bucket}>{title}</Badge>
         </h2>
         <Money cents={rest} size="xl" sign="sign" className="pod-metric" />
       </header>
 
       <ProgressBar
         pct={overspent ? 100 : pct}
-        tone={overspent ? 'negative' : 'default'}
+        tone={overspent ? 'negative' : bucket}
         className="mt-3"
       />
 
@@ -58,7 +59,7 @@ export function BucketCard({
           <div className="flex items-baseline gap-1.5">
             <dt className="text-muted-foreground">Gasto</dt>
             <dd>
-              <Money cents={spentCents} tone="negative" size="sm" />
+              <Money cents={spentCents} tone="neutral" size="sm" />
             </dd>
           </div>
           <div className="flex items-baseline gap-1.5">

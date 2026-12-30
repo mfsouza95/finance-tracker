@@ -101,7 +101,7 @@ export function BankRow({
         }`}
       >
         <span
-          className={`absolute top-0.5 size-4 rounded-full bg-white shadow transition-all ${
+          className={`absolute top-0.5 size-4 rounded-full bg-primary-foreground shadow motion-safe:transition-[left] duration-150 ${
             fund.active ? 'left-4.5' : 'left-0.5'
           }`}
         />

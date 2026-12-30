@@ -69,7 +69,7 @@ export function PiggySummaryCard() {
                   </Button>
                   <DeleteFundDialog fund={p} balance={saved} hasSpends={false} />
                 </div>
-                <ProgressBar pct={pct} tone="positive" className="bg-input" />
+                <ProgressBar pct={pct} tone="positive" />
               </li>
             )
           })}

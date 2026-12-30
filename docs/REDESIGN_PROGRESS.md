@@ -1,0 +1,37 @@
+# Finance Tracker — Progresso do redesign
+
+## Etapa 00 · Auditoria aprovada
+
+O diagnóstico, a especificação e o plano incremental estão em `sketches/`. A branch `feat/ux-ui-redesign` foi criada a partir de `origin/main` em `e4c33b2`. O CI executa em pushes na main e em PRs. O guia de deploy identifica a main como origem de produção. A configuração externa das integrações não foi verificada. O PR fica para o fim do redesign.
+
+### Decisões aprovadas para etapas futuras
+
+- **Etapa 04** — Exibir saídas de reserva de origem indeterminada com tratamento neutro, identificação explícita e nome da reserva quando disponível. Manter fora dos totais dos potes, das métricas de gastos e do Ritmo. Preservar a consulta dos registros. A solução usa o contrato atual.
+- **Etapa 05** — Usar o mês atual do calendário para o compromisso ativo, independente do mês selecionado. Mostrar período, total, divisão por pote e lista individual com indicadores. Somar modelos ativos aplicáveis, inclusive sem categoria. Excluir categorias arquivadas e parcelas fora da janela. Uma entrada excluída não cancela o modelo. O indicador é informativo, sem nova dedução ou reconstrução histórica.
+
+### Backlog fora do redesign
+
+- Redesign do Histórico.
+- Análises históricas de recorrências.
+- Identificação explícita da origem das saídas de reserva no contrato de dados, registrada como débito técnico.
+- Simulador de compras.
+- Redesign completo do formulário de lançamento.
+
+## Etapa 01 · Design system
+
+Implementação autorizada para commit local. A Etapa 02 aguarda autorização própria.
+
+- [x] Centralizar tokens em `src/index.css`, com paleta escura revisada, tema claro e seleção pelo sistema. Ajustar os tons de texto e ação para contraste e preservar a identidade preto, branco e vermelho.
+- [x] Reutilizar `Badge`, `Money`, `ProgressBar` e `BucketCard`. Tags textuais azul ardósia, violeta e âmbar identificam Essencial, Lazer e Reserva. Gastos comuns usam texto neutro. Saldos mantêm sinal e cor semântica.
+- [x] Refinar botões, campos, diálogos e folhas, incluindo raios, foco, estados de interação e redução de movimento. Manter Geist e numerais tabulares.
+- [x] Validar typecheck, lint, testes e build. Escopo de UI e Markdown conforme o filtro do CI.
+- [ ] Revisar visualmente Home e Métricas nos dois temas, incluindo foco, valores largos e possíveis cortes. A prévia local expirou no navegador integrado e o controle do Firefox no Windows foi interrompido por falta de suporte à política de URLs. O servidor foi encerrado e os arquivos temporários removidos.
+
+| Verificação | Baseline | Etapa 01 |
+|---|---|---|
+| `pnpm typecheck` | Aprovado | Aprovado |
+| `pnpm lint` | Aprovado | Aprovado |
+| `pnpm test` | 65 testes em 6 arquivos | 65 testes em 6 arquivos |
+| `pnpm build` | Aprovado | Aprovado |
+
+O contraste calculado para texto branco no botão primário foi 5,18:1 no escuro e 5,49:1 no claro. As três tags ficaram entre 5,96:1 e 6,90:1 nos dois temas. As bordas de campos medidas atingiram pelo menos 3,67:1. Esses valores correspondem aos tokens, com validação visual ainda pendente.

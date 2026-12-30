@@ -35,7 +35,7 @@ export function MetricsPage() {
             <p role="status">Carregando…</p>
           ) : (
             <>
-              <Money cents={totals.total} size="xl" tone="negative" className="pod-metric" />
+              <Money cents={totals.total} size="xl" tone="neutral" className="pod-metric" />
               <dl className="mt-4 divide-y border-t">
                 {[...paymentMethods, 'unknown' as const].map((method) => {
                   if (method === 'unknown' && !totals.unknown) return null
@@ -46,7 +46,7 @@ export function MetricsPage() {
                         <Icon className="size-4 text-muted-foreground" aria-hidden />
                         {labels[method]}
                       </dt>
-                      <dd><Money cents={totals[method]} size="sm" tone="negative" /></dd>
+                      <dd><Money cents={totals[method]} size="sm" tone="neutral" /></dd>
                     </div>
                   )
                 })}
