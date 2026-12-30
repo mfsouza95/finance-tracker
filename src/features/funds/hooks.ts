@@ -43,11 +43,11 @@ export function useFundBalances() {
 export function useFundEntries(monthId: string | undefined) {
   return useQuery({
     enabled: monthId !== undefined,
-    queryKey: ['fund_entries', monthId],
+    queryKey: ['fund_entries', monthId, 'payment'],
     queryFn: async () => {
       const { data, error } = await supabase
         .from('entries')
-        .select('id, month_id, fund_id, fund_flow, amount_cents, paid_on, note')
+        .select('id, month_id, fund_id, fund_flow, amount_cents, paid_on, note, payment_method')
         .eq('month_id', monthId!)
         .eq('fund_flow', 'out')
         .not('fund_id', 'is', null)

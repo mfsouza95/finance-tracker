@@ -4,7 +4,7 @@ import type { Tables } from '@/lib/database.types'
 import { supabase } from '@/lib/supabase'
 
 import { refreshEntry } from './refreshEntry'
-import { paymentSchema, type PaymentMethod } from './entrySchema'
+import { paymentSchema, type PaymentMethod, type entryChanges } from './entrySchema'
 
 type Entry = Pick<Tables<'entries'>,
   | 'id' | 'month_id' | 'category_id' | 'bucket' | 'amount_cents' | 'paid_on'
@@ -92,13 +92,13 @@ export function useDeleteEntry() {
   })
 }
 
-export function useEditEntryNote() {
+export function useEditEntry() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: async ({ id, note }: { id: string; note: string }) => {
+    mutationFn: async ({ id, changes }: { id: string; changes: ReturnType<typeof entryChanges> }) => {
       const { data, error } = await supabase
         .from('entries')
-        .update({ note: note.trim() || null })
+        .update(changes)
         .eq('id', id)
         .select('month_id, fund_id, fund_flow')
         .single()

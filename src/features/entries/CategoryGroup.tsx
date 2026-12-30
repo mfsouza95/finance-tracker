@@ -9,7 +9,8 @@ import {
 } from '@/components/ui/collapsible'
 import { formatISODate } from '@/lib/dates'
 
-import { EditNoteDialog } from './EditNoteDialog'
+import { EditEntryDialog } from './EditEntryDialog'
+import { paymentLabel } from './entrySchema'
 import { useDeleteEntry, type BucketEntry } from './hooks'
 
 interface CategoryGroupProps {
@@ -55,17 +56,18 @@ function EntryList({ entries, editable }: Omit<CategoryGroupProps, 'name'>) {
           key={e.id}
           className="flex items-center gap-1 py-1.5 text-sm sm:gap-2"
         >
-          <div className="min-w-0 flex-1 sm:flex sm:items-center sm:gap-2">
-            <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
+          <div className="min-w-0 flex-1">
+            <span className="text-xs tabular-nums text-muted-foreground">
               {formatISODate(e.paid_on)}
               {e.installment_index !== null && (
                 <> · {e.installment_index}/{e.recurring_templates?.installments_total ?? '?'}</>
               )}
+              {' · '}{paymentLabel(e.payment_method)}
             </span>
             <span className="block truncate" title={e.note ?? undefined}>{e.note ?? '—'}</span>
           </div>
           <Money cents={e.amount_cents} size="sm" tone="negative" />
-          {editable && <EditNoteDialog entry={e} />}
+          {editable && <EditEntryDialog entry={e} />}
           {editable && (
             <Button
               variant="ghost"
