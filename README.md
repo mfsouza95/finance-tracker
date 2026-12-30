@@ -29,7 +29,7 @@ Com R$ 5.000 de renda e divisão 50/30/20, o mês começa com R$ 2.500 para Esse
 - **Saldo dos potes.** Cada gasto reduz o saldo do pote. Categorias organizam as compras e não têm limites próprios. Gastos acima do orçamento reduzem o investimento previsto.
 - **Reservas e cofrinhos.** O depósito já conta como gasto do pote. Usar o saldo de uma reserva ativa não cobra o orçamento pela segunda vez. Métricas segue o mesmo critério do Resumo.
 - **Ritmo.** Acompanha o mês aberto mais recente, com referências diárias e semanais. O prazo é o fechamento da fatura ou, na ausência dele, o fim do mês. **Recalcular** redistribui o saldo e reinicia a contagem do período. Depósitos reduzem o saldo disponível, mas ficam fora do consumo diário e semanal.
-- **Datas.** O mês é escolhido por quem lança o gasto. A data da fatura não fecha o mês automaticamente. Depósitos e transferências de saldo de reservas para extras usam o mês aberto mais recente.
+- **Datas.** O cabeçalho mostra o estado e as datas do mês selecionado. O aviso da fatura acompanha o último mês aberto e identifica esse mês quando a seleção é diferente. O fechamento é manual. Depósitos e transferências de saldo de reservas para extras usam o mês aberto mais recente.
 
 ## Desenvolvimento local
 

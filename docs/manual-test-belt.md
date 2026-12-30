@@ -16,7 +16,7 @@ Use [local setup](../README.md#desenvolvimento-local) with disposable test data.
 - [ ] Fresh user sees "Abrir {mês}" prompt
 - [ ] Net income rejects junk: `abc`, `12,345`, empty
 - [ ] Accepts `5000` and `5.000,00` equally → month opens, buckets = 50/30/20 of net
-- [ ] Open with "Fechamento da fatura" and "Dia do pagamento" filled → Summary card shows "fatura DD/MM · salário DD/MM"
+- [ ] Open with "Fechamento da fatura" and "Dia do pagamento" filled → header shows both dates for the selected month
 - [ ] Summary shows: Renda líquida, Total para gastar (net − invest), Investimento previsto, Restante = total para gastar
 
 ## 3. Categories
@@ -51,7 +51,7 @@ Use [local setup](../README.md#desenvolvimento-local) with disposable test data.
 - [ ] Apply a preset (e.g. 55/25/20) → buckets recompute
 - [ ] Custom pcts that sum to ≠100 → "Os percentuais precisam somar 100", nothing saved
 - [ ] pct > 100 or non-integer → rejected
-- [ ] Edit "Fechamento da fatura" / "Dia do pagamento" → Summary card updates; clear one → its label disappears
+- [ ] Edit "Fechamento da fatura" / "Dia do pagamento" → header updates; clear one → its label disappears
 
 ## 6. Close month
 
@@ -64,6 +64,10 @@ Use [local setup](../README.md#desenvolvimento-local) with disposable test data.
 - [ ] Re-close the same month → new summary written with current entries
 
 ## 7. Month rollover & navigation
+
+- [ ] At desktop width, collapse the sidebar → five icon links have accessible names, tooltips and an active state. Navigate with Tab and Enter, use Back/Forward and reload to check the sidebar preference.
+- [ ] Below 768 px, open the menu → page content is inert. Select a route or press Escape → menu closes and focus returns to the toggle.
+- [ ] Check the header and global expense sheet for an open, closed and unregistered month. The sheet names the selected month and only shows the form for an open month.
 
 - [ ] Close the current month → ◀/▶ arrows in the header navigate months
 - [ ] Navigate to a future month → "ainda não começou" message, no open form
@@ -83,8 +87,9 @@ Use [local setup](../README.md#desenvolvimento-local) with disposable test data.
 - [ ] With a month open, open the NEXT month too → both open at once
 - [ ] Depositar while VIEWING the older month → dialog says "O valor sai dos potes de {mês mais novo}" and the entries land there anyway
 - [ ] Deposit with a date outside the target month's calendar (e.g. last month) → accepted, entry shows that date
-- [ ] Set the latest open month's fatura to 10+ days out → no snackbar; 10 days → yellow "a fatura fecha em X dias"; 5 → orange; ≤3 or today → red; yesterday → red "fechou há 1 dia — feche quando quiser"
-- [ ] Snackbar X dismisses it; reload the app → it comes back
+- [ ] Set the latest open month's fatura to 11 days out → dates only. Check 10 days → neutral notice, 5 → amber, 3 or today → red, yesterday → "Fatura fechada há 1 dia · mês aberto".
+- [ ] Dismiss the header notice → dates remain visible. Reload → the notice returns.
+- [ ] View an older month while the latest is overdue → the notice names the latest month. Use "Ver mês aberto" → Home selects that month. Open "Fechar mês" and check the period and estimate against the summary. Cancel → the month remains open.
 - [ ] Banner only tracks the LATEST open month — an older open month's closes_on never triggers it
 - [ ] Flag a bank for deletion while two months are open → close the OLDER month → bank stays in Excluídas; close the newer (anchor) month → purged, balance in that month's extras
 

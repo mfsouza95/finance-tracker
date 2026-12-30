@@ -74,7 +74,9 @@ O mês é o orçamento ao qual o lançamento pertence. A data de pagamento regis
 
 Se outubro continua aberto em 2 de novembro e novembro ainda não foi aberto, outubro continua recebendo os depósitos. Se novembro também estiver aberto, os depósitos vão para novembro, mesmo ao visualizar outubro. Reabrir setembro não muda esse destino.
 
-A data da fatura orienta o Ritmo e o aviso dispensável. O aviso aparece quando faltam até 10 dias, muda de urgência aos 5 e aos 3 dias e também informa o atraso. O dia de pagamento é informativo. Nenhuma dessas datas fecha o mês automaticamente.
+O cabeçalho mostra o estado do mês selecionado e as datas disponíveis de fatura e salário. O aviso dispensável acompanha a fatura do último mês aberto, que também orienta o Ritmo. Aparece quando faltam até 10 dias, muda de urgência aos 5 e aos 3 dias e informa o atraso. Dispensar o aviso mantém as datas visíveis. O dia de pagamento é informativo. Nenhuma dessas datas fecha o mês automaticamente.
+
+Se outubro está selecionado e a fatura de novembro já venceu, o aviso identifica novembro e oferece **Ver mês aberto**. O atalho seleciona novembro na Home. O fechamento é manual e a confirmação identifica o mês que será encerrado.
 
 ## 4. Categorias, lançamentos e pagamentos
 

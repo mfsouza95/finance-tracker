@@ -43,6 +43,7 @@
     --color-negative: var(--negative);
     --color-warning-foreground: var(--warning-foreground);
     --color-warning: var(--warning);
+    --color-attention: var(--attention);
     --color-caution-foreground: var(--caution-foreground);
     --color-caution: var(--caution);
     --color-accent-foreground: var(--accent-foreground);
@@ -101,6 +102,7 @@
     --destructive: var(--negative);
     --destructive-foreground: var(--negative-foreground);
     --warning: light-dark(#eab308, #e6b96a);
+    --attention: light-dark(#875500, var(--warning));
     --warning-foreground: #000000;
     --caution: light-dark(#f97316, #ef9e58);
     --caution-foreground: #000000;

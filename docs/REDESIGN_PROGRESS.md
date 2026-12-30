@@ -19,7 +19,7 @@ O diagnóstico, a especificação e o plano incremental estão em `sketches/`. A
 
 ## Etapa 01 · Design system
 
-Implementação autorizada para commit local. A Etapa 02 aguarda autorização própria.
+Commit `9b7fb75` publicado em `origin/feat/ux-ui-redesign`. O PR fica para o fim do redesign.
 
 - [x] Centralizar tokens em `src/index.css`, com paleta escura revisada, tema claro e seleção pelo sistema. Ajustar os tons de texto e ação para contraste e preservar a identidade preto, branco e vermelho.
 - [x] Reutilizar `Badge`, `Money`, `ProgressBar` e `BucketCard`. Tags textuais azul ardósia, violeta e âmbar identificam Essencial, Lazer e Reserva. Gastos comuns usam texto neutro. Saldos mantêm sinal e cor semântica.
@@ -35,3 +35,15 @@ Implementação autorizada para commit local. A Etapa 02 aguarda autorização p
 | `pnpm build` | Aprovado | Aprovado |
 
 O contraste calculado para texto branco no botão primário foi 5,18:1 no escuro e 5,49:1 no claro. As três tags ficaram entre 5,96:1 e 6,90:1 nos dois temas. As bordas de campos medidas atingiram pelo menos 3,67:1. Esses valores correspondem aos tokens, com validação visual ainda pendente.
+
+## Etapa 02 · Navegação, cabeçalho e fatura
+
+Entrega validada e aprovada pelo proprietário. Etapa 03 autorizada.
+
+- [x] Agrupar os cinco links em Geral e Planejamento. A barra recolhida usa 56 px no desktop, com ícones, nomes acessíveis e tooltips. No celular, a faixa de 24 px abre o menu. Preservar preferência no desktop, fechamento ao selecionar uma rota ou pressionar Escape no celular e retorno do foco.
+- [x] Organizar o cabeçalho pela largura útil do shell. A partir de 720 px, alinhar título, seletor e ações na mesma linha. Em espaços menores, empilhar seletor e ações. Mostrar o estado aberto, fechado ou não cadastrado e identificar o destino na folha de lançamento.
+- [x] Exibir datas do mês selecionado em uma faixa no cabeçalho. O aviso dispensável segue o último aberto. A contagem é atualizada na troca de dia e ao recuperar o foco. O prazo usa tratamento neutro até 10 dias, âmbar aos 5 e vermelho aos 3, hoje ou em atraso.
+- [x] Em atraso, oferecer **Fechar mês** quando o mês acompanhado está selecionado. Caso contrário, **Ver mês aberto** navega à Home e seleciona o mês do aviso. A confirmação nomeia o período. O componente `MonthTotals` compartilha o cálculo do Resumo com o aviso e aguarda os dados de gastos e extras antes de permitir a confirmação.
+- [x] Atualizar o guia do projeto, README, regras de negócio e roteiro manual. O escopo inclui apenas TSX, CSS e Markdown.
+- [x] Executar `pnpm typecheck`, `pnpm lint`, `pnpm test` e `pnpm build` com sucesso. A suíte manteve 65 testes em seis arquivos. Uma verificação temporária de renderização estática com dados fictícios passou em 15 cenários de rotas, menu, estado do mês e prazos. Os arquivos de revisão foram removidos.
+- [x] Validação do proprietário recebida. A prévia local excedeu o tempo de conexão no navegador integrado durante a verificação automatizada. A matriz de viewports segue prevista para a Etapa 06.
