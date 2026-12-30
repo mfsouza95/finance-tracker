@@ -58,7 +58,7 @@ export function MonthNav({ showPicker = false }: { showPicker?: boolean }) {
           ))}
         </select>
       ) : (
-        <span className="w-28 text-center text-sm font-semibold capitalize sm:w-36">
+        <span className="w-28 min-w-0 text-center text-sm font-semibold capitalize sm:w-36">
           {monthLabel(ym.year, ym.month)}
         </span>
       )}
