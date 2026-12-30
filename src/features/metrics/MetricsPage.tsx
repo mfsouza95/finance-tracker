@@ -21,7 +21,7 @@ export function MetricsPage() {
   return (
     <div>
       <h2 className="mb-4 text-lg font-semibold">Métricas</h2>
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 @min-[768px]/shell:grid-cols-2 @min-[1280px]/shell:grid-cols-3">
         <section className="rounded-lg border border-border bg-card p-4">
           <h3 className="text-sm font-medium tracking-wide text-muted-foreground uppercase">
             Gastos por pagamento

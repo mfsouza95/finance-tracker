@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, Outlet, useLocation } from 'react-router-dom'
+import { Outlet, useLocation } from 'react-router-dom'
 import { Plus } from 'lucide-react'
 
 import { AppHeader } from '@/components/AppHeader'
@@ -20,9 +20,8 @@ import { useMonth } from '@/features/months/hooks'
 import { MonthNav } from '@/features/months/MonthNav'
 import { useSelectedMonth } from '@/features/months/selectedMonth'
 
-// Shared chrome for the authed app: header with the app name, the centered
-// month switcher, page nav, global "Lançar gasto" sheet and sign-out.
-// Pages render inside <Outlet/>.
+import { NavigationShell } from './NavigationShell'
+
 export function AppLayout() {
   const [addOpen, setAddOpen] = useState(false)
   const { ym } = useSelectedMonth()
@@ -31,27 +30,11 @@ export function AppLayout() {
   const { pathname } = useLocation()
 
   return (
-    <div className="flex h-dvh flex-col">
+    <NavigationShell>
       <AppHeader
-        title="finance-tracker"
         center={<MonthNav showPicker={pathname === '/metricas'} />}
         actions={
           <>
-            {(
-              [
-                ['/', 'Mês'],
-                ['/metricas', 'Métricas'],
-                ['/reservas', 'Reservas'],
-                ['/cofrinhos', 'Cofrinhos'],
-                ['/historico', 'Histórico'],
-              ] as const
-            )
-              .filter(([to]) => to !== pathname)
-              .map(([to, label]) => (
-                <Button key={to} variant="ghost" size="sm" asChild>
-                  <Link to={to}>{label}</Link>
-                </Button>
-              ))}
             <Sheet open={addOpen} onOpenChange={setAddOpen}>
               <SheetTrigger asChild>
                 <Button size="sm">
@@ -96,6 +79,6 @@ export function AppLayout() {
         <Outlet />
       </main>
       <DeadlineBanner />
-    </div>
+    </NavigationShell>
   )
 }

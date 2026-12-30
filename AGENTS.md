@@ -70,7 +70,8 @@ pnpm exec supabase migration new <name>
 
 - Design tokens as CSS variables (colour, spacing, radius, type scale). Dark mode by redefining tokens.
 - Semantic tokens `--positive` and `--negative`; never hardcode green/red in components. Pair colour with an icon or sign.
-- One column below 640 px, two from 640 px and a six-column grid with different pod spans from 1500 px. Keep the header and bottom sheet usable at mobile widths.
+- NavigationShell owns the five route links. Keep the toggle fixed and push the header and page together. Remember the sidebar preference from 768 px up. On smaller screens collapse it on route selection.
+- Measure dashboard breakpoints against the remaining shell width. One column below 640 px, two from 640 px and a six-column grid with different pod spans from 1500 px. Keep the header and bottom sheet usable at mobile widths.
 - Use tabular numerals for money. Default UI language pt-BR, keep strings i18n-ready for English.
 
 ## Testing requirements
