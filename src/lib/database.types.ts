@@ -190,13 +190,13 @@ isOneToOne: false
                   ]
                 },"recurring_templates": {
                   Row: {
-                    "active": boolean,"amount_cents": number,"bucket": Database["public"]['Enums']["bucket"] | null,"category_id": string | null,"created_at": string,"day_of_month": number,"first_month": number | null,"first_year": number | null,"id": string,"installments_total": number | null,"label": string,"user_id": string
+                    "active": boolean,"amount_cents": number,"bucket": Database["public"]['Enums']["bucket"] | null,"category_id": string | null,"created_at": string,"day_of_month": number,"first_month": number | null,"first_year": number | null,"id": string,"installments_total": number | null,"payment_method": string | null,"label": string,"user_id": string
                   }
                   Insert: {
-                    "active"?: boolean,"amount_cents": number,"bucket"?: Database["public"]['Enums']["bucket"] | null,"category_id"?: string | null,"created_at"?: string,"day_of_month": number,"first_month"?: number | null,"first_year"?: number | null,"id"?: string,"installments_total"?: number | null,"label": string,"user_id": string
+                    "active"?: boolean,"amount_cents": number,"bucket"?: Database["public"]['Enums']["bucket"] | null,"category_id"?: string | null,"created_at"?: string,"day_of_month": number,"first_month"?: number | null,"first_year"?: number | null,"id"?: string,"installments_total"?: number | null,"payment_method"?: string | null,"label": string,"user_id": string
                   }
                   Update: {
-                    "active"?: boolean,"amount_cents"?: number,"bucket"?: Database["public"]['Enums']["bucket"] | null,"category_id"?: string | null,"created_at"?: string,"day_of_month"?: number,"first_month"?: number | null,"first_year"?: number | null,"id"?: string,"installments_total"?: number | null,"label"?: string,"user_id"?: string
+                    "active"?: boolean,"amount_cents"?: number,"bucket"?: Database["public"]['Enums']["bucket"] | null,"category_id"?: string | null,"created_at"?: string,"day_of_month"?: number,"first_month"?: number | null,"first_year"?: number | null,"id"?: string,"installments_total"?: number | null,"payment_method"?: string | null,"label"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -253,6 +253,7 @@ isOneToOne: false
 "category_id": string | null,
 "created_at": string,
 "day_of_month": number,
+"payment_method": string | null,
 "first_month": number | null,
 "first_year": number | null,
 "id": string,
@@ -266,6 +267,10 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"edit_recurring_template": {
+  Args: { p_id: string; p_bucket: Database["public"]["Enums"]["bucket"]; p_apply_open: boolean; p_category_id?: string; p_payment_method?: string }
+  Returns: undefined
+},
 "delete_fund":
 { Args: { "p_fund_id": string,"p_move_to_extras"?: boolean }; Returns: undefined
                            },

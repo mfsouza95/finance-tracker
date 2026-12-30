@@ -27,3 +27,6 @@ dist-ssr
 !.env.example
 
 claudeanswers.md
+
+# Local drafts for future features
+/sketches/

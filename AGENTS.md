@@ -89,6 +89,8 @@ docs/
 
 ## Testing requirements
 
+- For UI-only or documentation-only commits, skip local Supabase startup, database reset and SQL tests. Match the path filter in `.github/workflows/ci.yml`: every changed path (including deletions and both sides of renames) must be under `src/**/*.tsx`, `src/**/*.css`, `src/assets/**`, `public/**`, `docs/**`, or be `index.html` or a Markdown file. For UI changes, still run `pnpm typecheck`, `pnpm lint`, `pnpm test` and `pnpm build`.
+- For all other commits, including mixed changes, `.ts` hooks, migrations and SQL tests, run `supabase db reset --local` followed by `supabase test db --local` before committing. Run both if the scope is unclear.
 - Any change to money math, bucket split, recurrence or month close **must ship with tests**.
 - Unit: split and rounding, rest and expected-investment formulas, day clamping.
 - SQL: `open_month` idempotency, `close_month` values, RLS isolation between two users, closed-month write block.
@@ -133,7 +135,7 @@ Shipped as `PaceCard` + `pace_snapshots` (see the database contract bullet for t
 - Multi-user is in the schema from day one (`user_id` + RLS), but the app is used alone first.
 - Do not delay phases 3 and 4: recurrence and month close are the main reasons to leave the sheet.
 - Do not build early: simulator, custom strategies, charts, realtime, i18n beyond keeping strings extractable, custom design work beyond tokens plus shadcn defaults.
-- Do not skip: money tests, RLS tests, idempotent `open_month`, the backup job.
+- Preserve coverage for money math, RLS and idempotent `open_month`. Follow the testing requirements above for when to run SQL tests. Keep the backup job.
 
 ## Operations notes
 
@@ -161,4 +163,4 @@ App name; UI language default; how to track invested amounts (decision so far: a
 - `categories.bucket` cannot change once the category has entries. Categories and templates with history are archived or deactivated, not deleted.
 - `profiles` and `budget_settings` are created at signup and are select and update only for clients.
 - Execute on `open_month`, `close_month`, `reopen_month`, `create_recurring_template`, `deposit_to_fund`, `delete_fund`, `complete_fund`, `restore_fund` and `reopen_fund` is granted to `authenticated` only.
-- Migrations and pgTAP tests in `supabase/` are the source of truth. Any schema change ships with tests. Run `supabase db reset` and `supabase test db` before every commit.
+- Migrations and pgTAP tests in `supabase/` are the source of truth. Any schema change ships with tests.
