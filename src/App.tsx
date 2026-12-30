@@ -8,6 +8,7 @@ import { Dashboard } from '@/features/dashboard/Dashboard'
 import { BanksPage } from '@/features/funds/BanksPage'
 import { PiggyPage } from '@/features/funds/PiggyPage'
 import { HistoryPage } from '@/features/history/HistoryPage'
+import { MetricsPage } from '@/features/metrics/MetricsPage'
 import { SelectedMonthProvider } from '@/features/months/SelectedMonthProvider'
 
 export default function App() {
@@ -29,6 +30,7 @@ export default function App() {
           <Routes>
             <Route element={<AppLayout />}>
               <Route index element={<Dashboard />} />
+              <Route path="metricas" element={<MetricsPage />} />
               <Route path="historico" element={<HistoryPage />} />
               <Route path="reservas" element={<BanksPage />} />
               <Route path="cofrinhos" element={<PiggyPage />} />

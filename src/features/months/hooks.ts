@@ -5,6 +5,23 @@ import { supabase } from '@/lib/supabase'
 
 export type Month = Tables<'months'>
 
+// History summaries cover closed months only. Metrics also needs open ones.
+export function useRecordedMonths(enabled: boolean) {
+  return useQuery({
+    enabled,
+    queryKey: ['months', 'recorded'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('months')
+        .select('id, year, month')
+        .order('year', { ascending: false })
+        .order('month', { ascending: false })
+      if (error) throw error
+      return data
+    },
+  })
+}
+
 export function useMonth(year: number, month: number) {
   return useQuery({
     queryKey: ['months', year, month],

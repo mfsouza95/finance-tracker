@@ -34,12 +34,13 @@ export function AppLayout() {
     <div className="flex h-dvh flex-col">
       <AppHeader
         title="finance-tracker"
-        center={<MonthNav />}
+        center={<MonthNav showPicker={pathname === '/metricas'} />}
         actions={
           <>
             {(
               [
                 ['/', 'Mês'],
+                ['/metricas', 'Métricas'],
                 ['/reservas', 'Reservas'],
                 ['/cofrinhos', 'Cofrinhos'],
                 ['/historico', 'Histórico'],
@@ -58,7 +59,7 @@ export function AppLayout() {
                   Lançar gasto
                 </Button>
               </SheetTrigger>
-              <SheetContent side="bottom">
+              <SheetContent side="bottom" className="max-h-[95dvh] overflow-y-auto">
                 <SheetHeader>
                   <SheetTitle>Adicionar gasto</SheetTitle>
                   <SheetDescription className="sr-only">

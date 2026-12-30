@@ -4,12 +4,14 @@ import type { Tables } from '@/lib/database.types'
 import { supabase } from '@/lib/supabase'
 
 import { refreshEntry } from './refreshEntry'
+import { paymentSchema, type PaymentMethod } from './entrySchema'
 
 type Entry = Pick<Tables<'entries'>,
   | 'id' | 'month_id' | 'category_id' | 'bucket' | 'amount_cents' | 'paid_on'
   | 'note' | 'fund_id' | 'fund_flow' | 'installment_index'
 >
 export type BucketEntry = Entry & {
+  payment_method: PaymentMethod | null
   bucket: NonNullable<Entry['bucket']>
   recurring_templates: Pick<Tables<'recurring_templates'>, 'installments_total'> | null
 }
@@ -20,11 +22,11 @@ export type BucketEntry = Entry & {
 export function useEntries(monthId: string | undefined) {
   return useQuery({
     enabled: monthId !== undefined,
-    queryKey: ['entries', monthId, 'newest'],
+    queryKey: ['entries', monthId, 'newest', 'payment'],
     queryFn: async () => {
       const { data, error } = await supabase
         .from('entries')
-        .select('id, month_id, category_id, bucket, amount_cents, paid_on, note, fund_id, fund_flow, installment_index, recurring_templates(installments_total)')
+        .select('id, month_id, category_id, bucket, amount_cents, paid_on, payment_method, note, fund_id, fund_flow, installment_index, recurring_templates(installments_total)')
         .eq('month_id', monthId!)
         .not('bucket', 'is', null)
         .order('created_at', { ascending: false })
@@ -42,6 +44,7 @@ export function useAddEntry() {
       userId: string
       monthId: string
       amountCents: number
+      paymentMethod: PaymentMethod
       paidOn: string
       note?: string
       // A normal entry has a bucket and optional categoryId (or bucket is
@@ -58,6 +61,7 @@ export function useAddEntry() {
           month_id: vars.monthId,
           category_id: vars.categoryId ?? null,
           amount_cents: vars.amountCents,
+          payment_method: paymentSchema.parse(vars.paymentMethod),
           paid_on: vars.paidOn,
           note: vars.note ?? null,
           fund_id: vars.fundId ?? null,

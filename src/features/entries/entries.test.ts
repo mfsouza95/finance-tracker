@@ -9,7 +9,9 @@ import { refreshEntry } from './refreshEntry'
 it('validates expense fields through the React Hook Form resolver', async () => {
   const resolve = zodResolver(entrySchema)
   const options = { fields: {}, shouldUseNativeValidation: false }
-  const valid = { categoryId: 'uncat:fun', paidOn: '2026-11-03', amount: '25,90', note: '' }
+  const valid = { categoryId: 'uncat:fun', paidOn: '2026-11-03', amount: '25,90', note: '', paymentMethod: 'pix' as const }
+  expect(entrySchema.safeParse({ ...valid, paymentMethod: undefined }).success).toBe(false)
+  expect(entrySchema.safeParse({ ...valid, paymentMethod: 'other' }).success).toBe(false)
   expect((await resolve(valid, {}, options)).values).toEqual(valid)
   const invalid = { ...valid, categoryId: '', paidOn: '', amount: '0' }
   const { errors } = await resolve(invalid, {}, options)
