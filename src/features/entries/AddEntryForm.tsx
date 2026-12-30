@@ -11,7 +11,7 @@ import type { Category } from '@/features/categories/hooks'
 import { useUserId } from '@/features/auth/useSession'
 import { useFunds } from '@/features/funds/hooks'
 
-import { entrySchema } from './entrySchema'
+import { entrySchema, paymentLabels, paymentMethods } from './entrySchema'
 import { useAddEntry } from './hooks'
 
 interface AddEntryFormProps {
@@ -60,6 +60,7 @@ export function AddEntryForm({ month, categories, onDone }: AddEntryFormProps) {
         userId,
         monthId: month.id,
         amountCents: cents,
+        paymentMethod: data.paymentMethod,
         paidOn: data.paidOn,
         note: data.note.trim() || undefined,
         ...(isFund
@@ -146,6 +147,23 @@ export function AddEntryForm({ month, categories, onDone }: AddEntryFormProps) {
           </p>
         )}
       </div>
+
+      <fieldset>
+        <legend className="mb-1.5 text-sm font-medium">Forma de pagamento</legend>
+        <div className="grid grid-cols-3 gap-2">
+          {paymentMethods.map((method) => (
+            <label key={method} className="cursor-pointer">
+              <input type="radio" className="peer sr-only" value={method} {...register('paymentMethod')} />
+              <span className="flex h-10 items-center justify-center rounded-md border border-input text-sm font-medium peer-checked:border-primary peer-checked:bg-primary peer-checked:text-primary-foreground peer-focus-visible:ring-2 peer-focus-visible:ring-ring">
+                {paymentLabels[method]}
+              </span>
+            </label>
+          ))}
+        </div>
+        {errors.paymentMethod && (
+          <p role="alert" className="mt-1 text-xs text-negative">{errors.paymentMethod.message}</p>
+        )}
+      </fieldset>
 
       <div className="flex flex-col gap-1.5">
         <label htmlFor="paidOn" className="text-sm font-medium">
