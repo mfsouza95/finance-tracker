@@ -6,12 +6,12 @@ Este guia descreve o comportamento atual. Para instalar e rodar o app, veja o [R
 
 ## 1. Potes e painéis
 
-Um **pote** é uma parte da renda. Um **painel** é um cartão da tela. O orçamento tem três potes e o painel principal tem oito cartões. Investimento aparece no Resumo porque é uma meta calculada, sem categorias de consumo próprias.
+Um **pote** é uma parte da renda. Um **painel** é um cartão da tela. O orçamento tem três potes e a Home tem sete cartões, com o Ritmo integrado a Essencial e Lazer. Investimento aparece no Resumo porque é uma meta calculada, sem categorias de consumo próprias.
 
 | Painel | Pergunta que responde | Como interpretar |
 | --- | --- | --- |
 | Resumo | Como está o mês selecionado? | Compara renda, extras, orçamento disponível, gastos e previsão de investimento. Permite ajustar ou fechar o mês. |
-| Ritmo | Quanto ainda posso gastar hoje e nesta semana? | Usa o mês aberto mais recente e o prazo da fatura. Pode ficar negativo mesmo quando ainda há saldo no mês. |
+| Ritmo nos potes | Quanto ainda posso gastar hoje e nesta semana? | Usa o mês aberto mais recente e o prazo da fatura. Pode ficar negativo mesmo quando ainda há saldo no mês. |
 | Reserva ativa | Quanto resta para uma ocasião específica? | Mostra o saldo acumulado da reserva e os gastos pagos por ela no mês selecionado. As setas alternam entre reservas ativas. |
 | Essencial | Quanto resta para despesas prioritárias? | Soma os lançamentos do pote, como aluguel e mercado. A pessoa decide quais despesas considera essenciais. |
 | Lazer | Quanto resta para despesas discricionárias? | Soma à parcela da renda todos os extras do mês. Exemplos de uso incluem restaurantes e jogos. |
@@ -139,7 +139,9 @@ Na exclusão pendente, o saldo restante vira extra do mês que efetiva a exclus�
 
 ## 7. Ritmo diário e semanal
 
-O Ritmo distribui o saldo disponível pelo tempo restante. Calcula referências independentes para o total, Essencial e Lazer. O cartão destaca o total diário e semanal e mostra os valores diários de cada pote.
+O Ritmo distribui o saldo disponível pelo tempo restante. Calcula referências independentes para o total, Essencial e Lazer. Cada pote mostra quanto resta hoje e na semana. **Ritmo total** expande os valores combinados. O botão **Recalcular ritmo** atualiza os três escopos juntos.
+
+Se outubro está selecionado e novembro é o último mês aberto, os saldos e o consumo dos potes são de outubro. O Ritmo identifica novembro nos dois cartões e o recálculo usa novembro. Sem mês aberto, o Ritmo fica indisponível. O percentual de consumo pode ultrapassar 100%. Com orçamento zero, a tela mostra **Sem orçamento** e preserva o saldo e o gasto em reais.
 
 1. O prazo é a data de fechamento da fatura ou, se estiver vazia, o último dia do mês do orçamento. O cálculo inclui hoje e o dia final. Se o prazo já passou, considera pelo menos um dia.
 2. A referência diária divide o saldo pelos dias restantes. A semanal conta as semanas a partir da segunda-feira atual até o prazo, contando uma semana parcial como inteira. Ambas arredondam o resultado para baixo em centavos.

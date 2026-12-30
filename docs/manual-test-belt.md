@@ -93,18 +93,18 @@ Use [local setup](../README.md#desenvolvimento-local) with disposable test data.
 - [ ] Banner only tracks the LATEST open month — an older open month's closes_on never triggers it
 - [ ] Flag a bank for deletion while two months are open → close the OLDER month → bank stays in Excluídas; close the newer (anchor) month → purged, balance in that month's extras
 
-## 7d. Ritmo (pace pod)
+## 7d. Ritmo in the bucket cards
 
-- [ ] Open a month → Ritmo card appears with the month label, Diário and Semanal figures, each with a usage bar
+- [ ] Open a month → each bucket shows Resta hoje and Resta na semana with usage bars. Expand Ritmo total to see both combined figures.
 - [ ] Month with no fatura date → allowance divides by days to the label month end; set "Fechamento da fatura" → next period (or Recalcular) uses it as the bound
 - [ ] Log entries → the figures drop and the bars fill, but the underlying allowance stays fixed for the day/week
 - [ ] Recalcular → all figures recompute from the CURRENT remaining budget and the period counter restarts at the new allowance (a big purchase is absorbed into a smaller daily share, not shown as instant debt); only spend logged AFTER the recalc counts against it
 - [ ] Spend past the daily figure → Diário goes negative in red and its bar fills solid red
-- [ ] Caption line → per-bucket daily figures (Essencial hoje / Lazer hoje) update on their own
+- [ ] Check that each bucket updates its own daily and weekly figures. With zero budget, check Sem orçamento and the signed balance. Above 100%, check the full percentage and capped bar.
 - [ ] Piggy/bank deposit → does NOT bust the day's figure; the remaining budget shrinks so the next period (or Recalcular) shows a smaller allowance
 - [ ] Fatura date in the past, month still open → Diário shows the whole remaining budget (days left clamps to 1)
 - [ ] Two open months → pod follows the NEWER one; a same-date entry logged into the older month does NOT lower the pod's numbers
-- [ ] Viewing a month that isn't the pace target (e.g. closed October) → pod shows the empty state; "Voltar para o mês atual" jumps to the latest open month
+- [ ] Viewing a month that isn't the pace target (e.g. closed October) → both cards name the latest open month beside the pace figures. "Ver mês do ritmo" selects it. With no open month, the pace is unavailable and the recalculate button is absent.
 - [ ] New day / new Monday → fresh figures derived automatically; reloading mid-period never changes the allowance, only the spent part
 
 ## 8. Multi-user (optional, second browser/incognito)

@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react'
+
 import { BucketCard } from '@/components/BucketCard'
 import { EmptyState } from '@/components/EmptyState'
 import { computeBuckets } from '@/lib/money'
@@ -7,15 +9,17 @@ import { CategoryGroup } from '@/features/entries/CategoryGroup'
 import { groupEntries } from '@/features/entries/groupEntries'
 import { useEntries } from '@/features/entries/hooks'
 import { extrasTotal, useExtras } from '@/features/extras/hooks'
+import { scopeBudgetCents, scopeSpentCents } from '@/features/pace/pace'
 import type { Month } from '@/features/months/hooks'
 
 interface BucketPanelProps {
   month: Month
   bucket: Bucket
   title: string
+  pace: ReactNode
 }
 
-export function BucketPanel({ month, bucket, title }: BucketPanelProps) {
+export function BucketPanel({ month, bucket, title, pace }: BucketPanelProps) {
   const { data: categories } = useCategories()
   const { data: entries } = useEntries(month.id)
   const { data: extras } = useExtras(month.id)
@@ -26,12 +30,9 @@ export function BucketPanel({ month, bucket, title }: BucketPanelProps) {
     funPct: month.fun_pct,
     investPct: month.invest_pct,
   })
-  // Extras bypass the split and raise only the fun budget.
-  const budget =
-    buckets[bucket] + (bucket === 'fun' ? extrasTotal(extras) : 0)
-
+  const budget = scopeBudgetCents(buckets, extrasTotal(extras), bucket)
+  const spent = scopeSpentCents(entries ?? [], bucket)
   const bucketEntries = (entries ?? []).filter((e) => e.bucket === bucket)
-  const spent = bucketEntries.reduce((acc, e) => acc + e.amount_cents, 0)
   const bucketCategories = (categories ?? []).filter((c) => c.bucket === bucket)
   const groups = groupEntries(bucketEntries, bucketCategories)
 
@@ -41,6 +42,7 @@ export function BucketPanel({ month, bucket, title }: BucketPanelProps) {
       bucket={bucket}
       budgetCents={budget}
       spentCents={spent}
+      pace={pace}
       action={
         isOpen ? (
           <CategoryManager bucket={bucket} categories={bucketCategories} />

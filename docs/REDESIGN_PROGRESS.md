@@ -38,7 +38,7 @@ O contraste calculado para texto branco no botão primário foi 5,18:1 no escuro
 
 ## Etapa 02 · Navegação, cabeçalho e fatura
 
-Entrega validada e aprovada pelo proprietário. Etapa 03 autorizada.
+Entrega validada e aprovada pelo proprietário. Commit local `42cf129` em `feat/ux-ui-redesign`. Etapa 03 autorizada.
 
 - [x] Agrupar os cinco links em Geral e Planejamento. A barra recolhida usa 56 px no desktop, com ícones, nomes acessíveis e tooltips. No celular, a faixa de 24 px abre o menu. Preservar preferência no desktop, fechamento ao selecionar uma rota ou pressionar Escape no celular e retorno do foco.
 - [x] Organizar o cabeçalho pela largura útil do shell. A partir de 720 px, alinhar título, seletor e ações na mesma linha. Em espaços menores, empilhar seletor e ações. Mostrar o estado aberto, fechado ou não cadastrado e identificar o destino na folha de lançamento.
@@ -47,3 +47,15 @@ Entrega validada e aprovada pelo proprietário. Etapa 03 autorizada.
 - [x] Atualizar o guia do projeto, README, regras de negócio e roteiro manual. O escopo inclui apenas TSX, CSS e Markdown.
 - [x] Executar `pnpm typecheck`, `pnpm lint`, `pnpm test` e `pnpm build` com sucesso. A suíte manteve 65 testes em seis arquivos. Uma verificação temporária de renderização estática com dados fictícios passou em 15 cenários de rotas, menu, estado do mês e prazos. Os arquivos de revisão foram removidos.
 - [x] Validação do proprietário recebida. A prévia local excedeu o tempo de conexão no navegador integrado durante a verificação automatizada. A matriz de viewports segue prevista para a Etapa 06.
+
+## Etapa 03 · Potes e Ritmo integrado
+
+Etapa 03 validada e aprovada funcionalmente pelo proprietário. A composição permanece transitória até a conclusão da Etapa 05. A revisão e os refinamentos de layout ficam para a Etapa 06.
+
+- [x] `Dashboard`, `BucketPanel` e `BucketCard` apresentam saldo, gasto, orçamento, percentual de consumo e Ritmo diário e semanal por pote. O texto admite consumo superior a 100% e a barra para em 100%. Com orçamento zero, **Sem orçamento** substitui o percentual.
+- [x] `PaceSection` substitui `PaceCard` e mantém uma consulta por mês e dia, um controle de recálculo e o total expansível. Os dois cards identificam o último mês aberto quando ele difere da seleção. **Ver mês do ritmo** seleciona esse mês. Sem mês aberto, a seção indica indisponibilidade.
+- [x] Reutilizar `computeBuckets`, `scopeBudgetCents`, `scopeSpentCents`, `bucketRest`, `spentInWindow` e `paceLeft`. As funções de cálculo, os hooks de snapshots, as chaves de cache e as escritas permanecem intactos. A leitura aguarda dados estáveis e o recálculo preserva os seis registros e seus baselines.
+- [x] Manter gestão de categorias, grupos expansíveis e ações individuais. A composição intermediária tem sete cartões e preserva os cinco painéis de apoio. Os potes ficam lado a lado a partir de 640 px úteis. A coluna de apoio passa à direita a partir de 1280 px. A interação de filtro depende do extrato da Etapa 04.
+- [x] Atualizar `AGENTS.md`, README, regras de negócio e roteiro manual. O escopo é TSX, CSS e Markdown.
+- [x] `pnpm typecheck`, `pnpm lint`, `pnpm test` e `pnpm build` passaram. A suíte passou de 65 para 69 testes em sete arquivos. Os quatro casos de `PaceSection.test.tsx` verificam os seis valores salvos, a diferença entre meses, depósitos, baselines, atrasos, fallback, ausência de mês aberto, orçamento zero e excesso de consumo. Os testes de `loadPeriod` cobrem a leitura sem gravação e concorrência entre abas.
+- [ ] Conferir em navegador a composição, valores longos, rolagem, foco, recálculo, retry e persistência após recarregar. A renderização foi testada com cache fictício em memória. A prévia local nas etapas anteriores excedeu o tempo de conexão do navegador integrado. Não foi feita validação interativa com Supabase nesta etapa.
