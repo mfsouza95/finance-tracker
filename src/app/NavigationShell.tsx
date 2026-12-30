@@ -56,19 +56,21 @@ export function NavigationShell({ children }: { children: ReactNode }) {
     <div className="flex h-dvh overflow-clip" onKeyDown={(event) => {
       if (mobile && open && event.key === 'Escape') changeOpen(false)
     }}>
-      <Button
-        ref={toggle}
-        variant="ghost"
-        size="icon"
-        className="fixed top-2 left-4 z-50"
-        aria-label={open ? 'Recolher navegação' : 'Expandir navegação'}
-        aria-expanded={open}
-        aria-controls="navigation"
-        onClick={() => changeOpen(!open)}
-      >
-        <PanelLeft />
-      </Button>
-      <aside className={`relative shrink-0 overflow-x-hidden overflow-y-auto border-r border-sidebar-border bg-sidebar text-sidebar-foreground motion-safe:transition-[width] motion-safe:duration-200 ${open ? 'w-56' : 'w-3'}`}>
+      <div className="fixed top-2 left-7 z-50 flex items-center gap-2">
+        <Button
+          ref={toggle}
+          variant="ghost"
+          size="icon"
+          aria-label={open ? 'Recolher navegação' : 'Expandir navegação'}
+          aria-expanded={open}
+          aria-controls="navigation"
+          onClick={() => changeOpen(!open)}
+        >
+          <PanelLeft />
+        </Button>
+        <h1 className="text-base font-semibold tracking-tight">finance-tracker</h1>
+      </div>
+      <aside className={`relative shrink-0 overflow-hidden border-r border-sidebar-border bg-sidebar text-sidebar-foreground motion-safe:transition-[width] motion-safe:duration-200 ${open ? 'w-56' : 'w-6'}`}>
         {!open && (
           <button
             className="absolute inset-0 cursor-pointer bg-sidebar-border hover:bg-sidebar-primary focus-visible:outline-offset-[-2px]"
@@ -78,7 +80,7 @@ export function NavigationShell({ children }: { children: ReactNode }) {
             onClick={() => changeOpen(true)}
           />
         )}
-        <nav id="navigation" aria-label="Principal" hidden={!open} className="w-56 px-3 pt-20">
+        <nav id="navigation" aria-label="Principal" hidden={!open} className="mt-14 h-[calc(100%_-_3.5rem)] w-56 overflow-y-auto px-3 pt-2">
           {routes.map(([to, label]) => (
             <NavLink
               key={to}
@@ -95,7 +97,7 @@ export function NavigationShell({ children }: { children: ReactNode }) {
       <div
         data-collapsed={!open}
         inert={mobile && open}
-        className="@container/shell group relative flex min-w-0 flex-1 flex-col max-md:flex-[0_0_calc(100%_-_0.75rem)]"
+        className="@container/shell group relative flex min-w-0 flex-1 flex-col max-md:flex-[0_0_calc(100%_-_1.5rem)]"
       >
         {children}
       </div>

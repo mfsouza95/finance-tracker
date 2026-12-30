@@ -32,7 +32,6 @@ export function AppLayout() {
   return (
     <NavigationShell>
       <AppHeader
-        title="finance-tracker"
         center={<MonthNav showPicker={pathname === '/metricas'} />}
         actions={
           <>
