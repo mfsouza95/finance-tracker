@@ -1,64 +1,52 @@
-# Personal Finance App
+# Finance Tracker
 
-Working title. A personal budgeting app that replaces a Google Sheet: net income is split 50/30/20 into buckets, expenses are logged by category, recurring items are generated automatically, and each month is closed into a stored summary. Built as a personal project but structured like a real product, and shared with a small group (5 to 10 people), so it is **multi-user from day one**.
+This is a working multi-user personal budget app. The owner uses it daily. Preserve existing data, account isolation, dashboard layout and financial rules when changing a feature.
 
-Full plan: `docs/PROJECT_PLAN.docx` (human-readable). This file is the working context for coding agents. If they disagree, ask before deviating.
+Read [README.md](README.md) for local setup and [docs/DEPLOY.md](docs/DEPLOY.md) for releases. The original plan is [docs/Finance_App_Plan.docx](docs/Finance_App_Plan.docx). Ask before deviating if the plan and this guide conflict. Use versioned migrations and pgTAP tests for the database contract. The draft SQL in docs is historical.
 
-## Stack
+Read [Business rules](docs/BUSINESS_RULES.md) before changing product behavior. Whenever a business rule changes, update that document in the same change, including affected examples, edge cases and the reason for the decision. Keep proposed features separate from current behavior.
 
-- **Frontend:** React + Vite + TypeScript, shipped as an installable PWA (`vite-plugin-pwa`). No Next.js, no SSR.
-- **UI:** Tailwind + shadcn/ui (Radix), TanStack Table, Recharts.
-- **Data:** TanStack Query (persisted cache), `@supabase/supabase-js`.
-- **Forms/validation:** react-hook-form + Zod.
-- **Backend:** Supabase (Postgres, Auth, RLS, Realtime). No custom server. Business logic that must be atomic lives in SQL functions (RPC).
-- **Tests:** Vitest (unit) and SQL tests for RLS and RPCs first. Playwright e2e is added after the first month of real use.
-- **Hosting/CI:** Cloudflare Pages or Vercel, GitHub Actions. Target cost: US$0/month.
-- **Database decision is not final:** Supabase is the recommendation, Neon the alternative. Keep the schema plain Postgres so either works.
+## Implementation map
+
+- React 19, TypeScript, Vite and React Router. This is a static SPA deployed on Vercel. No custom server or SSR.
+- Tailwind, shadcn/ui, Radix and Lucide. Tokens and responsive grid rules live in `src/index.css`. Shared primitives live in `src/components/ui/`.
+- Supabase Postgres, Auth, RLS and SQL RPCs. Keep atomic operations in Postgres. Update `src/lib/database.types.ts` with schema changes.
+- TanStack Query persists its cache in localStorage. Use JSON-compatible query results. Clear the cache on sign-out and share the authenticated user ID through the existing context. Never persist credentials in application code.
+- React Hook Form and Zod Mini for sign-in and expense forms. Reuse `entrySchema.ts` and `PaymentButtons.tsx` for payment options.
+- Routes live in `src/App.tsx`. Navigation, the selected month and the global expense sheet live in `src/app/AppLayout.tsx` and `src/features/months/`. Keep queries and mutations in the owning feature folder.
 
 ## Commands
 
-Adjust once the project is scaffolded.
+Run from the repository root with the pnpm version pinned in `package.json`.
 
-```bash
-pnpm install
-pnpm dev            # Vite dev server
-pnpm typecheck      # tsc --noEmit
+```sh
+pnpm install --frozen-lockfile
+pnpm exec supabase start
+pnpm dev
+pnpm typecheck
 pnpm lint
-pnpm test           # Vitest
-pnpm test:e2e       # Playwright
+pnpm test
 pnpm build
-supabase start      # local Supabase
-supabase db reset   # re-apply migrations + seed locally
-supabase migration new <name>
+pnpm exec supabase migration new <name>
 ```
 
-## Suggested structure
+## Dashboard and data flow
 
-```
-src/
-  app/              routes, layouts (desktop and mobile)
-  features/
-    entries/ categories/ months/ recurring/ dashboard/ history/
-  components/ui/    shadcn components
-  lib/              money.ts, dates.ts, supabase.ts, query client
-supabase/
-  migrations/       versioned SQL (source of truth for schema)
-  tests/            SQL tests (RLS, open_month, close_month)
-  seed.sql
-docs/
-  PROJECT_PLAN.docx
-```
+- Keep the eight pods in order. The top row is Resumo, Ritmo and Reserva ativa. Essencial and Lazer occupy the middle row. Reservas, Recorrentes and Cofrinhos finish the grid. See `Dashboard.tsx` and `.dash-grid`.
+- Save manual entries with Pix, Débito or Crédito. Edit notes in place for open months. Order by `created_at` descending with `id` as a tie-breaker. Group in query order, including Sem categoria. Empty active categories follow alphabetically.
+- Metrics uses the selected month's bucket entries, including deposits and excluding bank spends. Group by `payment_method` and put nulls in Não informado. The total must equal the dashboard's spent total. The metrics picker lists recorded months, open and closed. Its arrows skip gaps. The main dashboard can navigate to uncreated months.
+- Reuse `useEntries` and target cache invalidation to affected months and ledgers. See `refreshEntry.ts`. Template edits can affect several open months. Avoid effects that depend on a whole mutation result. Ritmo loads one shared query per month and day, with bounded retries and an explicit retry action.
 
 ## Domain rules (do not break)
 
 1. **Money is integer cents** (`bigint` in DB, `number` of cents in TS). Never use floats for money. One formatter (`Intl.NumberFormat`, pt-BR, BRL) for display.
 2. **Buckets from net income:** `essential = floor(net * essential_pct / 100)`, `fun = floor(net * fun_pct / 100)`, `invest_target = net - essential - fun` (absorbs rounding so the three always sum to net). Default split 50/30/20, configurable. Percentages are snapshotted on the month when it is opened.
 3. **Rest per bucket** = bucket budget minus sum of entries in that bucket. There are **no per-category limits**. Rest `>= 0` is positive (green), negative is overspent (red).
-4. **Month total to spend** = `net - invest_target`.
+4. **Month total to spend** = `net - invest_target + extras` (extras go entirely to Lazer).
 5. **Expected investment** = `invest_target + essential_rest + fun_rest` (leftover flows into investment; overspending reduces it).
 6. **Grouping is a query, not stored data.** A category row shows `SUM(amount)` and `COUNT(*)` of its entries and expands to show each entry. Each purchase is always its own row.
 7. **Recurrence is template-based and idempotent.** `recurring_templates` hold category, amount and day of month. Opening a month runs `open_month`, which inserts one entry per active template with `ON CONFLICT DO NOTHING` against the partial unique index on `(month_id, recurring_template_id)`. Use `least(day_of_month, last_day_of_month)` for short months. No cron job.
-8. **Closing a month never deletes data.** `close_month` computes and writes `month_summaries` (month/year, net, spent per bucket, rest, invested), sets `status = 'closed'`, and the month becomes read-only (enforced by a trigger). The next month starts with only recurring entries.
+8. **Closing preserves the month and its entries.** Pending fund deletions are settled as described below. `close_month` computes and writes `month_summaries` (month/year, net, spent per bucket, rest, invested), sets `status = 'closed'`, and the month becomes read-only (enforced by a trigger). The next month starts with only recurring entries.
 9. **Invested amount** is confirmed by the user at close, defaulting to expected investment. (Open decision: whether to track investments as separate entries.)
 10. **Bucket calculation is one pure function:** `computeBuckets(net, split)`. The dashboard, month close and the future simulator all use it. Do not duplicate bucket math anywhere else (components, SQL, scripts), except where `close_month` must reproduce it in SQL, in which case a test must assert both give identical results for every preset.
 11. **Splits:** percentage-based over three fixed buckets (essential, fun, invest) in v1. The user can edit the split (e.g. 55/25/20) or pick a preset (50/30/20, 55/25/20, 60/20/20, 70/20/10). Presets are constants in client code, not a table. Percentages must sum to 100. Editing the split on an **open** month is allowed; **closed** months never change.
@@ -67,7 +55,7 @@ docs/
 
 ## Data model (summary)
 
-`profiles`, `budget_settings`, `months`, `categories` (bucket: essential | fun), `entries`, `recurring_templates`, `month_summaries`, `extra_income`, `funds` (kind: bank | piggy). Every table has `user_id`. Full draft DDL is in Appendix A of the plan; migrations in `supabase/migrations/` are the source of truth.
+`profiles`, `budget_settings`, `months`, `categories` (bucket: essential | fun), `entries`, `recurring_templates`, `month_summaries`, `extra_income`, `pace_snapshots`, `funds` (kind: bank | piggy). Every table has `user_id`. Full draft DDL is in Appendix A of the plan; migrations in `supabase/migrations/` are the source of truth.
 
 ## Security rules
 
@@ -82,15 +70,14 @@ docs/
 
 - Design tokens as CSS variables (colour, spacing, radius, type scale). Dark mode by redefining tokens.
 - Semantic tokens `--positive` and `--negative`; never hardcode green/red in components. Pair colour with an icon or sign.
-- **Desktop (>= 1024 px):** three-panel dashboard (summary, essential, fun), expandable rows, inline editing.
-- **Mobile (< 768 px):** summary card, tabs (Essential / Fun / History), floating add button opening a bottom sheet. Adding an entry must take about two taps.
-- Same data layer and shared components across both layouts; only the layout differs.
+- One column below 640 px, two from 640 px and a six-column grid with different pod spans from 1500 px. Keep the header and bottom sheet usable at mobile widths.
 - Use tabular numerals for money. Default UI language pt-BR, keep strings i18n-ready for English.
 
 ## Testing requirements
 
 - For UI-only or documentation-only commits, skip local Supabase startup, database reset and SQL tests. Match the path filter in `.github/workflows/ci.yml`: every changed path (including deletions and both sides of renames) must be under `src/**/*.tsx`, `src/**/*.css`, `src/assets/**`, `public/**`, `docs/**`, or be `index.html` or a Markdown file. For UI changes, still run `pnpm typecheck`, `pnpm lint`, `pnpm test` and `pnpm build`.
 - For all other commits, including mixed changes, `.ts` hooks, migrations and SQL tests, run `supabase db reset --local` followed by `supabase test db --local` before committing. Run both if the scope is unclear.
+- A reset destroys local data. When the developer has restored a backup, run the reset and tests against an isolated Supabase workdir with a distinct project ID and ports. Verify the target first. Use `pnpm exec supabase migration up --local` for pending migrations on a populated development database.
 - Any change to money math, bucket split, recurrence or month close **must ship with tests**.
 - Unit: split and rounding, rest and expected-investment formulas, day clamping.
 - SQL: `open_month` idempotency, `close_month` values, RLS isolation between two users, closed-month write block.
@@ -106,47 +93,12 @@ docs/
 - Do not add dependencies without a clear reason; prefer what is already in the stack.
 - Ask before: changing the money model, changing the bucket model (e.g. custom buckets), changing RLS policies, adding a backend service, or switching database.
 
-## Roadmap
+## Scope and operations
 
-1. **Foundation:** repo, CI, Supabase projects (dev and prod), schema + RLS, auth, design tokens, app shell.
-2. **MVP core:** categories, entries, grouped totals, dashboard, editable split with presets, one-tap add, backup and keepalive jobs. **Checkpoint:** the owner runs it in parallel with the Google Sheet for a month and compares numbers.
-3. **Recurrence:** templates UI, `open_month`, idempotent generation.
-4. **Month close:** `close_month`, summaries, history, read-only closed months.
-5. **Polish:** PWA install, what-if simulator, charts, realtime sync, Playwright e2e, CSV import (optional).
-6. **Sharing:** invite friends and family after 1 to 2 months of solo use; onboarding and delete-account path.
-7. **Optional:** offline write queue, Tauri desktop wrapper, budget alerts, other strategy shapes. See also Future feature ideas below.
-
-## Future feature ideas (not committed — do not build yet)
-
-Parked ideas to be designed together before any implementation. Both touch the money model, so they need design review first (per Conventions).
-
-### Daily / weekly allowance ("pace" counter) — built
-
-Shipped as `PaceCard` + `pace_snapshots` (see the database contract bullet for the table semantics). The parked design notes below are the spec that was implemented.
-
-### Bank and piggy bank
-
-- **Bank:** a named reserve fed by setting aside part of the monthly budget. It can later be activated for an occasion (e.g. a trip): entries tagged to that occasion draw from the bank balance first; once the bank hits zero, further entries count against the month's bucket budget again.
-- **Piggy bank:** goal tracking for a planned purchase — set aside a labelled amount and track progress toward the goal.
-- To settle before building: whether feeding a bank/piggy bank counts as spending at feed time or at spend time; whether entries get an optional fund link (schema change affecting rest math, `close_month` and summaries); how bank balances interact with expected investment; whether piggy-bank savings live inside the invest bucket or outside the split entirely.
-
-## Scope discipline
-
-- Multi-user is in the schema from day one (`user_id` + RLS), but the app is used alone first.
-- Do not delay phases 3 and 4: recurrence and month close are the main reasons to leave the sheet.
-- Do not build early: simulator, custom strategies, charts, realtime, i18n beyond keeping strings extractable, custom design work beyond tokens plus shadcn defaults.
-- Preserve coverage for money math, RLS and idempotent `open_month`. Follow the testing requirements above for when to run SQL tests. Keep the backup job.
-
-## Operations notes
-
-- Production deploy steps are in `docs/DEPLOY.md`. Pushing to `main` auto-deploys frontend AND migrations (Supabase GitHub integration), so **schema changes (`supabase/migrations/`, `supabase/tests/`) always ride a branch + PR** — CI runs pgTAP before merge; everything else may go straight to `main`. Manual `db push` is for bootstrap/drift only.
-- Supabase free projects pause after 7 days of inactivity: `.github/workflows/keepalive.yml` pings the prod project every 3 days (needs `SUPABASE_URL` + `SUPABASE_PUBLISHABLE_KEY` secrets).
-- Free tier has no automatic backups: `.github/workflows/backup.yml` dumps weekly to a workflow artifact (needs `SUPABASE_DB_URL`); test a restore once.
-- Free-tier terms change; re-check pricing pages before relying on them.
-
-## Open decisions
-
-App name; UI language default; how to track invested amounts (decision so far: allowed to edit the split on an open month); sign-in methods (proposed: email magic link plus Google); final database choice (Supabase recommended).
+- Budgeting, recurrence, installments, closing/reopening, funds, pace and payment metrics are implemented. PWA installation, realtime subscriptions, charts, CSV import, Playwright, bank sync and the simulator remain ideas. Do not implement them without a request. Keep future notes in ignored `sketches/`.
+- Preserve coverage for money math, RLS and idempotent month opening. Keep the backup workflow. Local dumps can include authentication data and multiple users. Keep them outside the repo and never print their contents.
+- Vercel and the Supabase GitHub integration deploy independently from `main`. Changes under `supabase/migrations/` or `supabase/tests/` always require a branch and PR. Check pgTAP before merging. Other changes may go directly to main when authorized. Reserve manual `db push` for bootstrap or verified drift repair.
+- GitHub Actions schedules keepalive at 06:00 and 18:00 UTC and a data-only backup on Sundays at 04:00 UTC. See [deployment instructions](docs/DEPLOY.md) for secrets and restore precautions. Target zero monthly cost and verify current plan limits before relying on them.
 
 ## Database contract (do not undo)
 
@@ -154,6 +106,7 @@ App name; UI language default; how to track invested amounts (decision so far: a
 - `open_month` generates recurring entries only when it creates the month. Calling it for an existing open month returns it unchanged and ignores the net amount and the dates. Change net income and the dates with a normal update on `months`. Deleted generated entries are never brought back. Templates on archived categories are skipped.
 - Months are **labelled budget buckets, not date ranges**: `closes_on` (fatura deadline — drives the dismissible `DeadlineBanner` at ≤10/≤5/≤3 days and past due) and `payday_on` are informational only and never force a close. Entries, hand-added extras and deposit `paid_on` carry **no date-in-label constraint** — any date can be recorded into any open month; the user is the discipline. **Money movements** (`deposit_to_fund`, `delete_fund`/`complete_fund` extras + drain entries) instead always target the **latest open month** — `max(year, month)` among `status='open'`, a label rule, not a calendar one (Outubro stays the write-target on Nov 2 until Novembro is opened).
 - Templates are created via `create_recurring_template`, which also backfills entries into already-open months: bounded plans into every open month inside their window, unbounded templates only into open months from the creation month onward (a reopened past month never gains a retroactive entry). Closed months are never written to.
+- Edit recurring assignments through `edit_recurring_template`. A category determines the bucket. Without one, supply the bucket explicitly. Future entries inherit the template payment method through `entries_copy_recurring_payment`. With `p_apply_open` checked (UI default), update only linked entries in open months. Preserve notes, dates, amounts and installment positions. Never recreate deleted rows or modify closed months.
 - **Extra income** (`extra_income` table) is unplanned money received mid-month — it bypasses the split and lands 100% in the fun bucket. Each receipt is its own row (amount, received_on, note), read-only when the month closes, cascades on open-month delete. `close_month` adds the extras total to `fun_budget_cents` and records `month_summaries.extra_income_cents`, so unspent extras still flow into expected investment via fun rest.
 - **Installments (parcelas)** are bounded templates: `installments_total` + `first_year`/`first_month` set, or all three null for indefinite recurrence. The installment index is position-based (`months elapsed since first + 1`), not a counter — skipped or backfilled months never shift numbering, and a closed month inside the window is skipped (its installment is never written unless the month is reopened and the entry added manually). Generated entries carry `entries.installment_index` (null for unbounded). Cancel/early payoff = `active = false`; reactivating resumes at the correct position.
 - **Funds** (`funds` table, `kind` = bank | piggy) are named reserves outside the month/bucket model. A **deposit** goes through `deposit_to_fund`, which writes one bucket entry per nonzero amount under a get-or-created system category (`Reservas`/`Cofrinhos`) — the bucket is charged at deposit time and the entry carries `fund_flow='in'` to credit the fund (deposits only charge the latest open month). A **bank spend** is an entry with `fund_flow='out'`, `fund_id` and no `category_id`: it bypasses both buckets everywhere (bucket panels, summary, `close_month`) and only works against an active bank. A trigger rejects 'out' entries on piggies or inactive banks and any spend that would drive the balance negative. `fund_balances` is a computed view (in − out), bigint cents. Fund lifecycle: `complete_fund` (banks only) drains the remainder through a balancing 'out' row — optionally mirrored into the latest open month's `extra_income` — stamps `completed_at`, deactivates, and keeps the row + `fund_id` links, so completed banks appear with their full ledger under their month in Histórico; `reopen_fund` un-completes (the drain stays, bank returns at zero). `delete_fund` splits by history: a fund with no 'out' entries is erased for real with the same extras-or-discard drain (extras also target the latest open month; FK nulls `fund_id` on its entries, which keep their rows and `fund_flow` as tombstones); a bank with spends is flagged `deleted_at` + deactivated and anchored to `deleted_in_month_id` (the latest open month at flag time), recoverable via `restore_fund` until `close_month` purges it — only when the closing month IS its anchor (a null anchor purges at the next close); the balance lands in the closing month's extras automatically. Completed funds can't be deleted; completed/deleted funds reject deposits and new entries. Funds have no delete policy — `delete_fund` (SECURITY DEFINER) is the only path.
@@ -162,5 +115,5 @@ App name; UI language default; how to track invested amounts (decision so far: a
 - Closed months and their entries are read-only until reopened via `reopen_month`. A direct client delete of a closed month or entry is rejected. Deleting a recurring template nulls the link on its entries, even in closed months. Deleting an open month cascades its entries.
 - `categories.bucket` cannot change once the category has entries. Categories and templates with history are archived or deactivated, not deleted.
 - `profiles` and `budget_settings` are created at signup and are select and update only for clients.
-- Execute on `open_month`, `close_month`, `reopen_month`, `create_recurring_template`, `deposit_to_fund`, `delete_fund`, `complete_fund`, `restore_fund` and `reopen_fund` is granted to `authenticated` only.
+- Execute on `open_month`, `close_month`, `reopen_month`, `create_recurring_template`, `edit_recurring_template`, `deposit_to_fund`, `delete_fund`, `complete_fund`, `restore_fund` and `reopen_fund` is granted to `authenticated` only.
 - Migrations and pgTAP tests in `supabase/` are the source of truth. Any schema change ships with tests.

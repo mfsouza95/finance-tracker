@@ -1,8 +1,6 @@
 # Manual test belt
 
-Run through this top to bottom against `pnpm dev` (http://localhost:5175) +
-local Supabase. Check off what passes; note anything odd. Reset between full
-runs with `supabase db reset` if you want a clean slate.
+Use [local setup](../README.md#desenvolvimento-local) with disposable test data. Confirm the Supabase URL points to the local instance. A reset erases the selected database. Never run reset tests on a restored copy.
 
 ## 1. Auth
 
@@ -31,13 +29,21 @@ runs with `supabase db reset` if you want a clean slate.
 
 ## 4. Entries
 
-- [ ] "Lançar gasto" opens the sheet; empty category / bad amount rejected with messages
+- [ ] "Lançar gasto" opens the sheet; missing pote, invalid amount or missing payment method shows a validation message
 - [ ] Amount formats work: `25,90`, `25.90`, `1.250`, `1.250,00`
 - [ ] Date outside the viewed month → accepted (months are labelled buckets; any date can be recorded into them)
 - [ ] Entry appears under its category; count and sum update; bucket card Gasto/Restante update; summary Restante drops
 - [ ] Overspend a bucket → Restante goes negative, progress bar red
 - [ ] Expand a category → each entry listed; delete one → totals update
-- [ ] Date input defaults to today
+- [ ] Log a backdated purchase. Its category and the purchase within it move to the top. Editing the note preserves that order.
+- [ ] Select Sem categoria in either bucket. Empty active categories stay at the bottom.
+- [ ] Date defaults to today clamped to the selected month.
+
+## 4b. Métricas
+
+- [ ] Create two months with a gap. The dropdown lists open and closed months newest first. Arrows skip the gap.
+- [ ] Add one expense each via Pix, Débito and Crédito. Their totals plus Não informado match the Resumo spending total.
+- [ ] A deposit counts once. A subsequent bank spend leaves the total unchanged.
 
 ## 5. Month settings (Ajustar mês)
 
@@ -59,7 +65,7 @@ runs with `supabase db reset` if you want a clean slate.
 
 ## 7. Month rollover & navigation
 
-- [ ] Close the current month → ◀/▶ arrows in the summary card navigate months
+- [ ] Close the current month → ◀/▶ arrows in the header navigate months
 - [ ] Navigate to a future month → "ainda não começou" message, no open form
 - [ ] Navigate to a past month without a row → open form works (backfill)
 - [ ] On a new calendar month → "Abrir {mês}" prompt; enter net → opens; recurring templates generate entries
@@ -69,7 +75,7 @@ runs with `supabase db reset` if you want a clean slate.
 
 ## 7b. Stale session
 
-- [ ] `pnpm supabase db reset` while signed in → open-month attempt shows the error with a hint and a Sair button
+- [ ] On a disposable instance only, run `pnpm exec supabase db reset --local` while signed in → open-month attempt shows the error with a hint and a Sair button
 - [ ] Sair → sign in again → fresh account bootstraps (profile + settings recreated by trigger)
 
 ## 7c. Two open months, deposits & fatura deadline
@@ -111,9 +117,12 @@ runs with `supabase db reset` if you want a clean slate.
 - [ ] Delete a generated installment entry → plan badge unaffected; next month still generates the right index
 - [ ] Archived category's template is skipped on `open_month` (covered by `supabase test db`)
 
+- [ ] Edit a recurring item with the pencil. Switch buckets, choose a matching category and select a payment method. With the checkbox enabled, open entries update and closed ones stay unchanged.
+- [ ] Uncheck the option and change the method again. Only future entries inherit it. Verify a deleted installment stays deleted and an edited note remains intact.
+
 ## 10. Extras (extra income)
 
-- [ ] Fun panel → "Adicionar extra": amount + date + note → row appears with `+R$` and fun card's Orçamento grows by that amount
+- [ ] Resumo → "Extras": amount + date + note → row appears with `+R$` and fun card's Orçamento grows by that amount
 - [ ] Summary card shows an "Extras" stat when extras exist; "Total para gastar" and "Restante do mês" include them
 - [ ] Delete an extra → budget returns to the plain split
 - [ ] Close the month → extras locked; history row shows "extras +R$ X" and fun budget includes them
@@ -121,7 +130,7 @@ runs with `supabase db reset` if you want a clean slate.
 
 ## 11. Reservas & cofrinhos
 
-- [ ] Reservas panel → Novo: name only → bank appears in the list with the switch on
+- [ ] Reservas page → Novo: name only → bank appears in the list with the switch on
 - [ ] Reserva ativa card → the new bank shows; with 2+ active banks, ◀/▶ cycle through them (e.g. `1/2`)
 - [ ] Depositar (+ icon): put 100 in Essencial only → a "Reservas" category appears in Essencial with the entry; Essencial Gasto rises 100; bank balance shows 100
 - [ ] Depositar with a split (Essencial + Lazer) → one entry in each bucket, balance = the sum

@@ -1,8 +1,6 @@
 # Deploying to production
 
-Goal: the app live on the internet so you can run it in parallel with the
-Google Sheet. Three pieces: a cloud Supabase project, static hosting, and the
-scheduled jobs (already in `.github/workflows/`).
+Production uses Vercel, Supabase and GitHub Actions. For an existing environment, start at [Day-to-day deploys](#4-day-to-day-deploys). The initial setup below is for a new project.
 
 ## 1. Supabase cloud project
 
@@ -63,7 +61,7 @@ scheduled jobs (already in `.github/workflows/`).
    - Note: signup/confirmation emails go through the same rate-limited free
      SMTP as magic links — Google sign-in remains the most reliable path.
 
-## 2. Hosting (pick one)
+## 2. Hosting (Vercel in production)
 
 The app is a static SPA — any static host works. Build command `pnpm build`,
 output dir `dist`.
@@ -96,38 +94,19 @@ Repo → Settings → Secrets and variables → Actions:
 | `SUPABASE_PUBLISHABLE_KEY` | publishable key |
 | `SUPABASE_DB_URL` | Dashboard **Connect** button → "Session pooler" URI: `postgresql://postgres.<ref>:<db-password>@aws-0-<region>.pooler.supabase.com:5432/postgres` — use the pooler (GitHub runners have no IPv6 for a direct `db.<ref>` connection) and session mode specifically (port 5432, not the transaction pooler on 6543 — pg_dump needs a session). If the DB password contains URL-reserved characters (`@ # % & / + = : ?`), percent-encode it (`@`→`%40`, `#`→`%23`, `%`→`%25`, `&`→`%26`, `+`→`%2B`, `/`→`%2F`, `:`→`%3A`, `?`→`%3F`, `=`→`%3D`) or the dump fails with `failed to parse connection string`. |
 
-- **Keepalive** pings the REST endpoint every 3 days so the free project does
-  not pause. Without it, the project pauses after ~7 idle days and auth/API
-  go down until you resume it manually.
-- **Backup** runs `supabase db dump --data-only` weekly and stores it as a
-  workflow artifact (90-day retention). Test a restore once: load the dump
-  into a fresh local DB with `psql`.
+- [Keepalive](../.github/workflows/keepalive.yml) queries Supabase REST at 06:00 and 18:00 UTC. Check the workflow logs if requests fail.
+- [Backup](../.github/workflows/backup.yml) runs Sundays at 04:00 UTC or on manual dispatch. It produces a data-only SQL artifact with 90-day retention. The schema comes from migrations.
+
+Treat artifacts as sensitive. A dump can contain multiple users, identity records, password hashes and session tokens. Keep it outside the repository. Only restore trusted data to an empty, isolated local database with compatible migrations. Preserve user IDs for RLS and exclude live sessions and refresh tokens. Verify ownership links, sign in through local Auth and check user isolation before testing. Never reset a restored instance to run CI checks.
 
 ## 4. Day-to-day deploys
 
-Once running, **pushing to `main` deploys both sides at once**: Vercel
-ships the frontend and the Supabase GitHub integration auto-applies any new
-files in `supabase/migrations/` to the prod database.
+Changes on `main` trigger two independent deployments. Vercel builds the frontend and the Supabase GitHub integration applies pending migrations. A successful frontend build alone does not confirm the database deployment.
 
-Because of that, the repo convention is:
-
-- **Schema changes ride a PR.** Anything touching `supabase/migrations/` or
-  `supabase/tests/` goes through a branch + pull request (even if merged
-  immediately): CI runs the full pgTAP suite against a clean container, so a
-  broken migration cannot reach auto-deploy. The PR also gets a free Vercel
-  preview build.
-- **Everything else** (UI, copy, docs) can go straight to `main`.
-- **`pnpm supabase db push` is only for bootstrap and drift repair.** When
-  the integration applies a migration first, a later manual push errors on
-  `column ... already exists` — harmless: it means the content is already
-  applied, and the push records the missing version row. Verify with
-  `pnpm supabase migration list` + `pnpm supabase db pull` ("No schema
-  changes found" = in sync); `supabase migration repair --status applied
-  <version>` fixes bookkeeping if needed.
-- If you prefer explicit schema control instead, disable auto-migration in
-  Dashboard → Project Settings → Integrations → GitHub — then `db push`
-  goes back to being the (only) path and the safety gate is human
-  discipline.
+1. Use a branch and PR for every change under `supabase/migrations/` or `supabase/tests/`. Include pgTAP coverage and update the TypeScript database types. Keep the migration compatible with the previous frontend during rollout.
+2. Check [CI](../.github/workflows/ci.yml) before merging. The database step is skipped for UI-only and documentation-only changes. Other changes such as UI or documentation may go directly to main when authorized.
+3. After merging, verify the Supabase migration history and Vercel deployment separately. Smoke-test sign-in and the affected feature without writing test data to production.
+4. Reserve manual `db push` for initial setup or confirmed drift. If a migration fails, compare the deployed schema and migration history with the repository before taking action. Never assume an existing column means the whole migration ran.
 
 ## 5. First prod login
 

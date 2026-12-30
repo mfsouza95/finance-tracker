@@ -1,75 +1,92 @@
-# React + TypeScript + Vite
+# Finance Tracker
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Aplicação de orçamento pessoal em português, com valores em reais. Você distribui a renda do mês entre Essencial, Lazer e Investimento, registra gastos e confere quanto ainda pode gastar. Cada pessoa acessa os próprios dados com uma conta do Supabase.
 
-Currently, two official plugins are available:
+Consulte as [regras de negócio](docs/BUSINESS_RULES.md) para entender cada painel, conferir os cálculos e saber como o tracker trata parcelas, reservas e meses fechados.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Como usar
 
-## React Compiler
+1. Entre com e-mail e senha, link por e-mail ou Google. Abra o mês com a renda líquida e, se quiser, informe o fechamento da fatura e o dia do pagamento.
+2. Confira a divisão inicial de 50/30/20. Em **Ajustar mês**, escolha outro preset ou informe três percentuais inteiros que somem 100.
+3. Em **Lançar gasto**, escolha o pote ou a categoria, informe o valor e selecione Pix, Débito ou Crédito. A data da compra pode ficar fora do mês escolhido.
+4. Cadastre assinaturas e compras parceladas em **Recorrentes**. Use o lápis para alterar o pote, a categoria ou o pagamento. Desmarque a atualização dos meses abertos se quiser aplicar a mudança só a lançamentos futuros.
+5. Ao fechar o mês, confira o investimento previsto e confirme quanto investiu de fato. Para corrigir um mês fechado, reabra-o e feche novamente depois dos ajustes.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Telas
 
-## Expanding the ESLint configuration
+| Tela | O que você encontra |
+| --- | --- |
+| Mês (`/`) | Resumo, Ritmo, Reserva ativa, Essencial, Lazer, Reservas, Recorrentes e Cofrinhos. Expanda uma categoria para ver os lançamentos mais recentes e editar suas notas. |
+| Métricas (`/metricas`) | Total gasto e divisão por pagamento. O seletor mostra os meses já cadastrados, abertos e fechados. Lançamentos sem método aparecem em **Não informado**. |
+| Reservas (`/reservas`) | Depósitos, ativação, conclusão e recuperação de reservas com exclusão pendente. |
+| Cofrinhos (`/cofrinhos`) | Valores separados para objetivos de compra e progresso de cada meta. |
+| Histórico (`/historico`) | Resumos dos meses fechados e movimentações das reservas concluídas. |
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+### Como interpretar os valores
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+Com R$ 5.000 de renda e divisão 50/30/20, o mês começa com R$ 2.500 para Essencial, R$ 1.500 para Lazer e R$ 1.000 para Investimento. Se entrar um extra de R$ 200, Lazer passa a R$ 1.700. Gastando R$ 2.300 em Essencial e R$ 1.600 em Lazer, sobram R$ 300. O investimento previsto fica em **R$ 1.300**.
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+- **Saldo dos potes.** Cada gasto reduz o saldo do pote. Categorias organizam as compras e não têm limites próprios. Gastos acima do orçamento reduzem o investimento previsto.
+- **Reservas e cofrinhos.** O depósito já conta como gasto do pote. Usar o saldo de uma reserva ativa não cobra o orçamento pela segunda vez. Métricas segue o mesmo critério do Resumo.
+- **Ritmo.** Acompanha o mês aberto mais recente, com referências diárias e semanais. O prazo é o fechamento da fatura ou, na ausência dele, o fim do mês. **Recalcular** redistribui o saldo e reinicia a contagem do período. Depósitos reduzem o saldo disponível, mas ficam fora do consumo diário e semanal.
+- **Datas.** O mês é escolhido por quem lança o gasto. A data da fatura não fecha o mês automaticamente. Depósitos e transferências de saldo de reservas para extras usam o mês aberto mais recente.
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Desenvolvimento local
 
+Use Node.js 22, pnpm 11.1.1 e Docker com suporte a containers Linux. A CLI do Supabase é uma dependência do projeto.
+
+### 1. Preparar o ambiente
+
+Na raiz do repositório, execute:
+
+```sh
+pnpm install --frozen-lockfile
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+O provedor Google está habilitado em [supabase/config.toml](supabase/config.toml). Para usá-lo, configure `SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID` e `SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET` conforme o [guia de deploy](docs/DEPLOY.md). Para testar apenas por e-mail, use valores fictícios nessas duas variáveis no ambiente local, como na CI.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```sh
+pnpm exec supabase start
+pnpm exec supabase status
 ```
+
+### 2. Conectar o frontend
+
+Crie `.env.local` a partir de [.env.example](.env.example) se o arquivo ainda não existir. Use a chave **publishable** da instância local indicada no passo anterior.
+
+```dotenv
+VITE_SUPABASE_URL=http://127.0.0.1:54321
+VITE_SUPABASE_PUBLISHABLE_KEY=<chave-publica-local>
+```
+
+Tudo que começa com `VITE_` pode aparecer no navegador. Nunca use a chave de serviço, senhas ou segredos OAuth nessas variáveis.
+
+```sh
+pnpm dev
+```
+
+Abra o [tracker local](http://127.0.0.1:5175/). O banco começa vazio. Crie uma conta de teste ou use o link de acesso enviado ao [Mailpit local](http://127.0.0.1:54324/). O [Supabase Studio](http://127.0.0.1:54323/) permite inspecionar o banco. Use sempre o mesmo endereço e perfil de navegador para manter a sessão.
+
+### 3. Atualizar o banco e testar
+
+**O comando `db reset --local` apaga os dados da instância selecionada.** Para aplicar migrations pendentes ao banco de desenvolvimento sem recriá-lo, execute `pnpm exec supabase migration up --local`. Se houver uma cópia de produção, faça os testes de reset em outra instância, com identificador e portas próprios.
+
+| Comando | Finalidade |
+| --- | --- |
+| `pnpm typecheck` | Verificar tipos |
+| `pnpm lint` | Executar ESLint |
+| `pnpm test` | Rodar os testes unitários com Vitest |
+| `pnpm build` | Verificar tipos e gerar a aplicação em `dist/` |
+| `pnpm exec supabase db reset --local` | Recriar o banco descartável pelas migrations |
+| `pnpm exec supabase test db --local` | Rodar a suíte SQL com pgTAP |
+
+Consulte o [roteiro de testes manuais](docs/manual-test-belt.md) e os [critérios de validação por tipo de alteração](AGENTS.md#testing-requirements). Alterações exclusivamente visuais ou de documentação podem dispensar a suíte SQL conforme o filtro da [CI](.github/workflows/ci.yml).
+
+## Arquitetura e publicação
+
+- React, TypeScript, Vite e React Router formam a aplicação web. Tailwind, shadcn/ui e Radix compõem a interface.
+- [src/features](src/features) reúne as funcionalidades. TanStack Query mantém o cache persistido. O logout limpa o cache do usuário.
+- [src/lib/money.ts](src/lib/money.ts) concentra a divisão do orçamento e a formatação de valores em centavos inteiros.
+- [Migrations](supabase/migrations) e [testes SQL](supabase/tests) definem o contrato do Postgres, as políticas de isolamento por usuário e as operações atômicas.
+
+A Vercel publica o frontend a partir da `main`. A integração do Supabase aplica as migrations separadamente. Mudanças em migrations ou testes SQL passam por branch e PR. Confira os dois deploys após o merge. O [guia de operação](docs/DEPLOY.md) cobre configuração, backups e manutenção.
