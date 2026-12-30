@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Plus } from 'lucide-react'
+import { Pencil, Plus } from 'lucide-react'
 
 import { EmptyState } from '@/components/EmptyState'
 import { Money } from '@/components/Money'
@@ -17,10 +17,13 @@ import { Input } from '@/components/ui/input'
 import { currentYearMonth, monthLabel } from '@/lib/dates'
 import { parseBrlToCents } from '@/lib/money'
 import { useCategories, type Category } from '@/features/categories/hooks'
+import { paymentLabels, paymentSchema } from '@/features/entries/entrySchema'
+import { PaymentButtons } from '@/features/entries/PaymentButtons'
 
 import {
   installmentIndexAt,
   useCreateTemplate,
+  useEditTemplate,
   useRecurringTemplates,
   useSetTemplateActive,
   type TemplateWithCategory,
@@ -37,6 +40,7 @@ export function RecurringPanel() {
   const { data: templates, isLoading } = useRecurringTemplates()
   const { data: categories } = useCategories()
   const [createOpen, setCreateOpen] = useState(false)
+  const [editing, setEditing] = useState<TemplateWithCategory | null>(null)
 
   const current = currentYearMonth()
 
@@ -70,6 +74,17 @@ export function RecurringPanel() {
         </Dialog>
       </div>
 
+      <Dialog open={!!editing} onOpenChange={(open) => { if (!open) setEditing(null) }}>
+        {editing && (
+          <DialogContent className="max-h-[90dvh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle>Editar recorrente</DialogTitle>
+              <DialogDescription className="break-words">{editing.label}</DialogDescription>
+            </DialogHeader>
+            <EditTemplateForm template={editing} categories={categories ?? []} onDone={() => setEditing(null)} />
+          </DialogContent>
+        )}
+      </Dialog>
       {isLoading ? (
         <p className="text-muted-foreground text-sm">Carregando…</p>
       ) : !templates?.length ? (
@@ -85,6 +100,7 @@ export function RecurringPanel() {
               <TemplateRow
                 key={t.id}
                 template={t}
+                onEdit={() => setEditing(t)}
                 progress={
                   idx !== null
                     ? `${idx}/${t.installments_total}`
@@ -101,12 +117,15 @@ export function RecurringPanel() {
 
 function TemplateRow({
   template: t,
+  onEdit,
   progress,
 }: {
   template: TemplateWithCategory
+  onEdit: () => void
   progress: string | null
 }) {
   const setActive = useSetTemplateActive()
+  const payment = paymentSchema.safeParse(t.payment_method)
   const done = progress !== null && t.installments_total !== null &&
     progress.split('/')[0] === String(t.installments_total)
 
@@ -120,7 +139,8 @@ function TemplateRow({
       </div>
       <div className="mt-1 flex items-center justify-between gap-2">
         <span className="text-muted-foreground text-xs">
-          {t.categories?.name ?? 'Sem categoria'} · dia {t.day_of_month}
+          {t.bucket === 'essential' ? 'Essencial' : 'Lazer'} · {t.categories?.name ?? 'Sem categoria'} · dia {t.day_of_month}
+          {payment.success && ` · ${paymentLabels[payment.data]}`}
           {progress !== null &&
             ` · desde ${monthLabel(t.first_year!, t.first_month!)}`}
         </span>
@@ -129,6 +149,9 @@ function TemplateRow({
             <Badge variant={done ? 'secondary' : 'outline'}>{progress}</Badge>
           )}
           {!t.active && <Badge variant="secondary">inativa</Badge>}
+          <Button variant="ghost" size="icon-sm" onClick={onEdit} aria-label={`Editar ${t.label}`} title="Editar recorrente">
+            <Pencil className="size-3.5" />
+          </Button>
           <Button
             variant="ghost"
             size="sm"
@@ -142,6 +165,67 @@ function TemplateRow({
         </span>
       </div>
     </li>
+  )
+}
+
+function EditTemplateForm({ template, categories, onDone }: {
+  template: TemplateWithCategory
+  categories: Category[]
+  onDone: () => void
+}) {
+  const edit = useEditTemplate()
+  const [bucket, setBucket] = useState(template.bucket)
+  const [category, setCategory] = useState(template.category_id ?? '')
+  const [payment, setPayment] = useState(template.payment_method ?? '')
+  const [applyOpen, setApplyOpen] = useState(true)
+  const selectStyle = 'mt-1 h-9 w-full rounded-md border border-input bg-background px-2'
+
+  return (
+    <form className="flex flex-col gap-3" onSubmit={(event) => {
+      event.preventDefault()
+      if (!bucket || edit.isPending) return
+      edit.mutate({
+        p_id: template.id,
+        p_bucket: bucket,
+        p_category_id: category || undefined,
+        p_payment_method: payment ? paymentSchema.parse(payment) : undefined,
+        p_apply_open: applyOpen,
+      }, { onSuccess: onDone })
+    }}>
+      <label>Pote
+        <select className={selectStyle} value={bucket ?? ''} onChange={(e) => {
+          const next = e.target.value === 'essential' ? 'essential' : 'fun'
+          setBucket(next)
+          setCategory(next === template.bucket ? template.category_id ?? '' : '')
+        }}>
+          <option value="essential">Essencial</option>
+          <option value="fun">Lazer</option>
+        </select>
+      </label>
+      <label>Categoria
+        <select className={selectStyle} value={category} onChange={(e) => setCategory(e.target.value)}>
+          <option value="">Sem categoria</option>
+          {categories.filter(c => c.bucket === bucket && (!c.archived || c.id === template.category_id))
+            .map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+        </select>
+      </label>
+      <fieldset>
+        <legend className="mb-1.5 text-sm font-medium">Forma de pagamento</legend>
+        <PaymentButtons
+          name="paymentMethod"
+          allowUnknown
+          selected={payment}
+          onChange={(e) => setPayment(e.target.value)}
+        />
+      </fieldset>
+      <label className="flex items-center gap-2">
+        <input type="checkbox" checked={applyOpen} onChange={(e) => setApplyOpen(e.target.checked)} />
+        Atualizar também os lançamentos dos meses abertos
+      </label>
+      <p className="text-xs text-muted-foreground">A mudança vale para os próximos lançamentos. Meses fechados não mudam.</p>
+      {edit.isError && <p role="alert" className="text-negative">Não foi possível salvar. Tente novamente.</p>}
+      <Button disabled={edit.isPending}>{edit.isPending ? 'Salvando…' : 'Salvar'}</Button>
+    </form>
   )
 }
 

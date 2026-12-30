@@ -1,9 +1,35 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { z } from 'zod/mini'
 
+import { paymentSchema } from '@/features/entries/entrySchema'
 import type { Tables } from '@/lib/database.types'
 import { supabase } from '@/lib/supabase'
 
 export type RecurringTemplate = Tables<'recurring_templates'>
+
+export const editSchema = z.object({
+  p_id: z.uuid(),
+  p_category_id: z.optional(z.uuid()),
+  p_bucket: z.enum(['essential', 'fun']),
+  p_payment_method: z.optional(paymentSchema),
+  p_apply_open: z.boolean(),
+})
+
+export function useEditTemplate() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async (input: z.infer<typeof editSchema>) => {
+      const { error } = await supabase.rpc('edit_recurring_template', editSchema.parse(input))
+      if (error) throw error
+    },
+    onSuccess: async (_, input) => {
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: ['recurring_templates'] }),
+        input.p_apply_open && qc.invalidateQueries({ queryKey: ['entries'] }),
+      ])
+    },
+  })
+}
 export type TemplateWithCategory = RecurringTemplate & {
   categories: Pick<Tables<'categories'>, 'name' | 'bucket'> | null
 }
