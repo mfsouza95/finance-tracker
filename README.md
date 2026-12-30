@@ -16,7 +16,7 @@ Consulte as [regras de negócio](docs/BUSINESS_RULES.md) para entender cada pain
 
 | Tela | O que você encontra |
 | --- | --- |
-| Mês (`/`) | Resumo, Ritmo, Reserva ativa, Essencial, Lazer, Reservas, Recorrentes e Cofrinhos. Expanda uma categoria para ver os lançamentos mais recentes e editar suas notas. |
+| Mês (`/`) | Resumo, Ritmo, Reserva ativa, Essencial, Lazer, Reservas, Recorrentes e Cofrinhos. Expanda uma categoria para ver os lançamentos mais recentes e editar a descrição e a forma de pagamento de cada um. |
 | Métricas (`/metricas`) | Total gasto e divisão por pagamento. O seletor mostra os meses já cadastrados, abertos e fechados. Lançamentos sem método aparecem em **Não informado**. |
 | Reservas (`/reservas`) | Depósitos, ativação, conclusão e recuperação de reservas com exclusão pendente. |
 | Cofrinhos (`/cofrinhos`) | Valores separados para objetivos de compra e progresso de cada meta. |

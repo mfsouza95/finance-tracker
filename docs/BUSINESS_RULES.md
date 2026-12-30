@@ -82,7 +82,7 @@ A data da fatura orienta o Ritmo e o aviso dispensável. O aviso aparece quando 
 - A categoria determina o pote. Para lançar sem categoria, escolha **Sem categoria** em Essencial ou Lazer. O limite pertence ao pote inteiro.
 - Depois de receber lançamentos, a categoria mantém seu pote. Arquivá-la remove a opção de novos lançamentos e preserva os valores registrados. Os totais continuam incluindo os gastos históricos.
 - A compra cadastrada por último aparece primeiro e leva seu grupo ao topo, mesmo com data retroativa. Categorias ativas sem gastos ficam por último em ordem alfabética. Editar a nota não muda essa ordem.
-- Em mês aberto, o lápis do lançamento altera apenas a nota. Deixar o texto vazio remove a descrição. O lápis em **Recorrentes** edita o modelo, com alcance diferente.
+- Em mês aberto, o lápis do lançamento altera a descrição e a forma de pagamento apenas daquele lançamento. A troca redistribui o gasto em Métricas quando ele pertence a um bucket. Não altera o total, o modelo recorrente nem outras parcelas. Deixar o texto vazio remove a descrição. O lápis em **Recorrentes** edita o modelo, com alcance diferente.
 - Todo novo gasto manual exige Pix, Débito ou Crédito. O meio de pagamento classifica o gasto. Ele não determina o pote, o vencimento da fatura nem o número de parcelas.
 
 ### Extras

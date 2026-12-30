@@ -33,7 +33,7 @@ pnpm exec supabase migration new <name>
 ## Dashboard and data flow
 
 - Keep the eight pods in order. The top row is Resumo, Ritmo and Reserva ativa. Essencial and Lazer occupy the middle row. Reservas, Recorrentes and Cofrinhos finish the grid. See `Dashboard.tsx` and `.dash-grid`.
-- Save manual entries with Pix, Débito or Crédito. Edit notes in place for open months. Order by `created_at` descending with `id` as a tie-breaker. Group in query order, including Sem categoria. Empty active categories follow alphabetically.
+- Save manual entries with Pix, Débito or Crédito. Edit notes and payment methods for individual entries in open months without changing their templates. Order by `created_at` descending with `id` as a tie-breaker. Group in query order, including Sem categoria. Empty active categories follow alphabetically.
 - Metrics uses the selected month's bucket entries, including deposits and excluding bank spends. Group by `payment_method` and put nulls in Não informado. The total must equal the dashboard's spent total. The metrics picker lists recorded months, open and closed. Its arrows skip gaps. The main dashboard can navigate to uncreated months.
 - Reuse `useEntries` and target cache invalidation to affected months and ledgers. See `refreshEntry.ts`. Template edits can affect several open months. Avoid effects that depend on a whole mutation result. Ritmo loads one shared query per month and day, with bounded retries and an explicit retry action.
 

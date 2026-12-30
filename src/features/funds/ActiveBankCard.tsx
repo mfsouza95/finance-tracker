@@ -5,7 +5,8 @@ import { EmptyState } from '@/components/EmptyState'
 import { Money } from '@/components/Money'
 import { Button } from '@/components/ui/button'
 import { formatISODateShort, monthLabel } from '@/lib/dates'
-import { EditNoteDialog } from '@/features/entries/EditNoteDialog'
+import { EditEntryDialog } from '@/features/entries/EditEntryDialog'
+import { paymentLabel } from '@/features/entries/entrySchema'
 import { useDeleteEntry } from '@/features/entries/hooks'
 import type { Month } from '@/features/months/hooks'
 
@@ -100,14 +101,14 @@ export function ActiveBankCard({ month }: { month: Month }) {
                   key={e.id}
                   className="flex items-center justify-between gap-2 text-sm"
                 >
-                  <span className="text-muted-foreground">
-                    {formatISODateShort(e.paid_on)}
-                  </span>
-                  <span className="flex-1 truncate text-muted-foreground">
-                    {e.note ?? bank.name}
-                  </span>
+                  <div className="min-w-0 flex-1 text-muted-foreground">
+                    <span className="text-xs">
+                      {formatISODateShort(e.paid_on)} · {paymentLabel(e.payment_method)}
+                    </span>
+                    <span className="block truncate">{e.note ?? bank.name}</span>
+                  </div>
                   <Money cents={e.amount_cents} size="sm" tone="negative" />
-                  {isOpen && <EditNoteDialog entry={e} />}
+                  {isOpen && <EditEntryDialog entry={e} />}
                   {isOpen && (
                     <Button
                       variant="ghost"

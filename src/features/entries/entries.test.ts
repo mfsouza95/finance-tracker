@@ -3,7 +3,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { describe, expect, it } from 'vitest'
 
 import { groupEntries } from './groupEntries'
-import { entrySchema } from './entrySchema'
+import { entryChanges, entrySchema } from './entrySchema'
 import { refreshEntry } from './refreshEntry'
 
 it('validates expense fields through the React Hook Form resolver', async () => {
@@ -18,6 +18,19 @@ it('validates expense fields through the React Hook Form resolver', async () => 
   expect(errors.amount?.message).toBe('Informe um valor válido (ex.: 25,90)')
   expect(errors.categoryId?.message).toBe('Escolha um pote ou categoria')
   expect(errors.paidOn?.message).toBe('Informe uma data')
+})
+
+it('only sends changed description and payment fields for a single entry', () => {
+  const original = {
+    note: ' Compra ', payment_method: 'pix', amount_cents: 1200,
+    recurring_template_id: 'plan', installment_index: 2, fund_id: null,
+  }
+  expect(entryChanges(original, ' Compra ', 'credit')).toStrictEqual({ payment_method: 'credit' })
+  expect(entryChanges(original, '', 'pix')).toStrictEqual({ note: null })
+  expect(entryChanges(original, ' Nova ', '')).toStrictEqual({ note: 'Nova', payment_method: null })
+  expect(entryChanges(original, ' Compra ', 'pix')).toStrictEqual({})
+  expect(entryChanges({ note: null, payment_method: null }, '', 'debit')).toStrictEqual({ payment_method: 'debit' })
+  expect(() => entryChanges(original, '', 'invalid')).toThrow()
 })
 
 describe('groupEntries', () => {
