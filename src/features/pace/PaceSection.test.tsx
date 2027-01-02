@@ -73,6 +73,10 @@ it('keeps the selected budget separate from the latest open month and its six sn
   const [cards, total] = html.split('<details')
   const [essential, fun] = cards.split('data-bucket="').slice(1)
   expect(essential).toContain(formatCents(-10_000))
+  expect(essential).toContain('text-negative')
+  for (const section of [essential, fun, total]) {
+    expect(section.match(/text-positive/g)).toHaveLength(2)
+  }
   expect(essential).toContain('120%')
   expect(essential).toContain('aria-valuenow="100"')
   expect(fun).toContain(formatCents(32_000))

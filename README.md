@@ -8,7 +8,7 @@ Consulte as [regras de negócio](docs/BUSINESS_RULES.md) para entender cada pain
 
 1. Entre com e-mail e senha, link por e-mail ou Google. Abra o mês com a renda líquida e, se quiser, informe o fechamento da fatura e o dia do pagamento.
 2. Confira a divisão inicial de 50/30/20. Em **Ajustar mês**, escolha outro preset ou informe três percentuais inteiros que somem 100.
-3. Em **Lançar gasto**, escolha o pote ou a categoria, informe o valor e selecione Pix, Débito ou Crédito. A data da compra pode ficar fora do mês escolhido.
+3. Em **Lançar gasto**, confira o mês, informe o valor, escolha o pote, a categoria ou uma reserva ativa e selecione Pix, Débito ou Crédito. Digite o valor a partir dos centavos. Por exemplo, `2590` vira R$ 25,90. Ao colar, use o valor em reais, como `25,90`. A data da compra pode ficar fora do mês escolhido.
 4. Cadastre assinaturas e compras parceladas em **Recorrentes**. Use o lápis para alterar o pote, a categoria ou o pagamento. Desmarque a atualização dos meses abertos se quiser aplicar a mudança só a lançamentos futuros.
 5. Ao fechar o mês, confira o investimento previsto e confirme quanto investiu de fato. Para corrigir um mês fechado, reabra-o e feche novamente depois dos ajustes.
 

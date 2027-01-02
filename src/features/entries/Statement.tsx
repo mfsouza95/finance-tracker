@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { ChevronRight } from 'lucide-react'
+import { ChevronDown } from 'lucide-react'
 import { Link } from 'react-router-dom'
 
 import { Money } from '@/components/Money'
@@ -43,7 +43,7 @@ export function Statement({ month, scope, onScopeChange, detailed = false }: Sta
   const loading = queries.some((query) => query.isPending)
 
   return (
-    <section className="min-w-0 rounded-lg border bg-card p-4">
+    <section className="statement min-w-0 rounded-lg border bg-card p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="font-semibold">{detailed ? 'Extrato do mês' : 'Lançamentos recentes'}</h2>
         <div role="group" aria-label="Filtrar lançamentos por pote" className="flex flex-wrap gap-1">
@@ -75,7 +75,7 @@ export function Statement({ month, scope, onScopeChange, detailed = false }: Sta
           />
           <select
             aria-label="Categoria"
-            className="h-8 max-w-full rounded-md border border-input bg-background px-2 text-sm"
+            className="h-8 max-w-full rounded-md border border-control-border bg-control enabled:hover:bg-control-hover disabled:opacity-50 px-2 text-sm"
             value={filters.category}
             onChange={(event) => setFilters({ ...filters, category: event.target.value })}
           >
@@ -89,7 +89,7 @@ export function Statement({ month, scope, onScopeChange, detailed = false }: Sta
           </select>
           <select
             aria-label="Forma de pagamento"
-            className="h-8 rounded-md border border-input bg-background px-2 text-sm"
+            className="h-8 rounded-md border border-control-border bg-control enabled:hover:bg-control-hover disabled:opacity-50 px-2 text-sm"
             value={filters.payment}
             onChange={(event) => setFilters({ ...filters, payment: event.target.value })}
           >
@@ -126,11 +126,11 @@ export function Statement({ month, scope, onScopeChange, detailed = false }: Sta
           {rows.length ? 'Nenhum lançamento para os filtros selecionados.' : 'Nenhum lançamento neste mês.'}
         </p>
       ) : (
-        <div className="mt-3 max-h-[55dvh] overflow-y-auto pr-1">
+        <div className="statement-list mt-3 max-h-[55dvh] overflow-y-auto pr-1">
           {visible.map((row, index) => (
             <div key={row.entry.id}>
               {visible[index - 1]?.entry.paid_on !== row.entry.paid_on && (
-                <h3 className="bg-muted px-2 py-1 text-xs font-medium tabular-nums">
+                <h3 className="px-2 pb-1 pt-3 text-xs font-medium text-muted-foreground tabular-nums">
                   {formatISODate(row.entry.paid_on)}
                 </h3>
               )}
@@ -158,19 +158,26 @@ function StatementItem({ row, openMonth }: { row: StatementRow; openMonth: boole
   const reserve = row.fundName ?? (entry.fund_id ? 'Reserva indisponível' : 'Reserva sem vínculo')
   const editable = openMonth && (row.kind === 'bucket' || row.active)
   return (
-    <Collapsible className="border-b">
-      <CollapsibleTrigger className="group flex w-full flex-wrap items-center gap-2 px-2 py-2 text-left text-sm hover:bg-muted">
-        <ChevronRight className="size-4 shrink-0 group-data-[state=open]:rotate-90" />
-        <span className="min-w-20 flex-1 truncate">{description}</span>
+    <Collapsible className="border-b border-border/60">
+      <CollapsibleTrigger className="statement-row group w-full px-2 py-2.5 text-left text-sm hover:bg-muted focus-visible:outline-offset-[-2px]">
+        <span className="flex min-w-0 items-center gap-2">
+          <span
+            aria-hidden="true"
+            className={`size-2 shrink-0 rounded-full ${row.kind === 'outflow'
+              ? 'bg-reserve-accent'
+              : row.entry.bucket === 'essential' ? 'bg-essential-bar' : 'bg-fun-bar'}`}
+          />
+          <span className="truncate">{description}</span>
+        </span>
         {row.kind === 'outflow' ? (
-          <span className="flex min-w-0 flex-wrap items-center gap-1">
-            <Badge variant="reserve" className="max-w-40"><span className="truncate">{reserve}</span></Badge>
-            <span className="text-xs text-muted-foreground">Origem não identificada</span>
-          </span>
+          <Badge variant="reserve" className="statement-source max-w-full">
+            <span className="truncate">{reserve}</span>
+          </Badge>
         ) : (
-          <Badge variant={row.entry.bucket}>{scopes[row.entry.bucket]}</Badge>
+          <Badge variant={row.entry.bucket} className="statement-source">{scopes[row.entry.bucket]}</Badge>
         )}
-        <Money cents={entry.amount_cents} tone="neutral" size="sm" className="ml-auto whitespace-nowrap" />
+        <Money cents={entry.amount_cents} tone="neutral" size="sm" className="statement-amount font-semibold" />
+        <ChevronDown aria-hidden="true" className="statement-chevron size-4 text-muted-foreground group-data-[state=open]:rotate-180" />
       </CollapsibleTrigger>
       <CollapsibleContent className="space-y-2 px-3 pb-3 text-sm">
         <p className="break-words">{description}</p>

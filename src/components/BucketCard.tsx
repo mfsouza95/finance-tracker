@@ -36,8 +36,8 @@ export function BucketCard({
     <section
       data-bucket={bucket}
       className={cn(
-        'relative flex flex-col rounded-lg border border-border bg-card p-4',
-        selected && (bucket === 'essential' ? 'border-essential ring-1 ring-essential' : 'border-fun ring-1 ring-fun'),
+        'relative flex flex-col rounded-lg border border-border bg-card p-4 @min-[900px]/shell:p-5',
+        selected && 'ring-1 ring-[var(--bucket-accent)]',
         className,
       )}
     >
@@ -55,7 +55,10 @@ export function BucketCard({
           <Badge variant={bucket}>{title}</Badge>
           {selected && <span className="ml-2 text-xs">Selecionado</span>}
         </h2>
-        <Money cents={rest} size="xl" sign="sign" className="pod-metric whitespace-nowrap" />
+        <div className="min-w-0 text-right">
+          <p className="text-xs text-muted-foreground">Saldo disponível</p>
+          <Money cents={rest} tone="balance" size="xl" sign="sign" className="pod-metric break-words" />
+        </div>
       </header>
 
       <ProgressBar

@@ -78,7 +78,7 @@ export function PaceSection({ viewedMonth, children }: PaceSectionProps) {
   }
 
   return (
-    <section aria-label="Orçamento e ritmo" className="grid min-w-0 gap-4">
+    <section aria-label="Orçamento e ritmo" className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         {failed.length > 0 || offline ? (
           <>
@@ -103,7 +103,7 @@ export function PaceSection({ viewedMonth, children }: PaceSectionProps) {
         ) : (
           <>
             <div className="text-sm">
-              <h2 className="font-semibold">Ritmo de {period}</h2>
+              <h2 className="text-base font-semibold">Ritmo de {period}</h2>
               <p className="text-muted-foreground">
                 {bound < today
                   ? `${month.closes_on ? 'Prazo da fatura' : 'Fim do mês'} passou · ritmo considera 1 dia`
@@ -134,7 +134,7 @@ export function PaceSection({ viewedMonth, children }: PaceSectionProps) {
       {recalc.isError && <p role="alert" className="text-sm text-negative">Falha ao recalcular. Tente novamente.</p>}
       <div className="dash-buckets">{children(renderPace)}</div>
       {figures && (
-        <details className="rounded-lg border bg-card p-4">
+        <details className="rounded-lg bg-card px-4 py-2">
           <summary className="cursor-pointer text-sm font-medium">Ritmo total · {period}</summary>
           <div className="mt-3">
             <PaceFigures scope="all" {...figures} />
@@ -167,7 +167,7 @@ function PaceFigures({ snapshots, entries, today, scope }: PaceFiguresProps) {
 
 function PaceFigure({ label, snapshot, spent }: { label: string; snapshot?: PaceSnapshot; spent: number }) {
   return (
-    <div className="min-w-fit flex-1">
+    <div className="min-w-0 flex-[1_1_8rem]">
       <dt className="text-xs text-muted-foreground">{label}</dt>
       <dd>
         {snapshot ? (
@@ -176,7 +176,7 @@ function PaceFigure({ label, snapshot, spent }: { label: string; snapshot?: Pace
               cents={paceLeft(snapshot.allowance_cents, spent, snapshot.spent_baseline_cents)}
               size={snapshot.kind === 'day' ? 'xl' : 'lg'}
               sign="sign"
-              className="block whitespace-nowrap"
+              className="block break-words"
             />
             <UsageBar
               label={snapshot.kind === 'day' ? 'Consumo diário' : 'Consumo semanal'}

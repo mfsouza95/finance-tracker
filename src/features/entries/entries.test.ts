@@ -5,6 +5,52 @@ import { describe, expect, it } from 'vitest'
 import { groupEntries } from './groupEntries'
 import { entryChanges, entrySchema } from './entrySchema'
 import { refreshEntry } from './refreshEntry'
+import { maskEntryAmount, pastedEntryAmount } from './amountMask'
+import { parseBrlToCents } from '@/lib/money'
+
+describe('entry amount mask', () => {
+  it('shifts digits from cents to reais and reverses the sequence with Backspace', () => {
+    const values = ['', '0,01', '0,12', '1,23', '12,34', '123,45', '1.234,56']
+    let amount = ''
+    for (const [i, digit] of [...'123456'].entries()) {
+      amount = maskEntryAmount(amount + digit)
+      expect(amount).toBe(values[i + 1])
+      expect(parseBrlToCents(amount)).toBe(Number('123456'.slice(0, i + 1)))
+    }
+    for (const previous of values.slice(0, -1).reverse()) {
+      amount = maskEntryAmount(amount.slice(0, -1))
+      expect(amount).toBe(previous)
+    }
+    expect(maskEntryAmount('0,0')).toBe('')
+    expect(maskEntryAmount('')).toBe('')
+    expect(maskEntryAmount('-1,50')).toBe('-1,50')
+  })
+
+  it.each([
+    ['R$ 1.234,56', '1.234,56', 123456],
+    ['12.5', '12,50', 1250],
+    ['12', '12,00', 1200],
+    [',50', '0,50', 50],
+    ['1.250', '1.250,00', 125000],
+  ] as const)('preserves the pasted amount %s through submission', (value, display, cents) => {
+    const amount = pastedEntryAmount(value)
+    expect(amount).toBe(display)
+    expect(parseBrlToCents(amount)).toBe(cents)
+    expect(entrySchema.safeParse({
+      amount, categoryId: 'uncat:fun', paymentMethod: 'pix', paidOn: '2026-11-03', note: '',
+    }).success).toBe(true)
+  })
+
+  it.each(['0', 'R$ -1,50', 'abc', '1,234', '12,', '999999999999999999999'])(
+    'rejects invalid clipboard values rather than converting them to expenses: %s',
+    (value) => {
+      expect(entrySchema.safeParse({
+        amount: pastedEntryAmount(value), categoryId: 'uncat:fun',
+        paymentMethod: 'pix', paidOn: '2026-11-03', note: '',
+      }).success).toBe(false)
+    },
+  )
+})
 
 it('validates expense fields through the React Hook Form resolver', async () => {
   const resolve = zodResolver(entrySchema)

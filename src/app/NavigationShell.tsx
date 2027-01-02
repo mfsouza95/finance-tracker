@@ -67,7 +67,7 @@ export function NavigationShell({ children }: { children: ReactNode }) {
     <div className="flex h-dvh overflow-clip" onKeyDown={(event) => {
       if (mobile && open && event.key === 'Escape') changeOpen(false)
     }}>
-      <div className={`fixed top-3 z-50 flex items-center gap-2 ${mobile && !open ? 'left-7' : 'left-3'}`}>
+      <div className={`fixed top-1.5 z-50 flex items-center gap-2 ${mobile && !open ? 'left-7' : 'left-1.5'}`}>
         <Button
           ref={toggle}
           variant="ghost"
@@ -110,7 +110,7 @@ export function NavigationShell({ children }: { children: ReactNode }) {
                         aria-label={name}
                         onClick={() => { if (mobile) changeOpen(false) }}
                         className={`flex h-10 items-center gap-3 rounded-md text-sm font-medium transition-colors
-                          hover:bg-muted aria-[current=page]:bg-sidebar-accent aria-[current=page]:text-sidebar-accent-foreground
+                          hover:bg-muted aria-[current=page]:bg-sidebar-accent aria-[current=page]:text-sidebar-accent-foreground aria-[current=page]:[&>svg]:text-brand
                           ${open ? 'px-3' : 'justify-center'}`}
                       >
                         <Icon aria-hidden="true" className="size-5 shrink-0" />

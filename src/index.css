@@ -17,6 +17,7 @@
     --color-fun: var(--fun);
     --color-fun-tag: var(--fun-tag);
     --color-fun-bar: var(--fun-bar);
+    --color-reserve-accent: var(--reserve-accent);
     --color-reserve: var(--reserve);
     --color-reserve-tag: var(--reserve-tag);
     --color-sidebar-ring: var(--sidebar-ring);
@@ -34,6 +35,9 @@
     --color-chart-1: var(--chart-1);
     --color-ring: var(--ring);
     --color-input: var(--input);
+    --color-control: var(--control);
+    --color-control-hover: var(--control-hover);
+    --color-control-border: var(--control-border);
     --color-border: var(--border);
     --color-destructive: var(--destructive);
     --color-destructive-foreground: var(--destructive-foreground);
@@ -78,57 +82,61 @@
     --popover: light-dark(#ffffff, #18181b);
     --popover-foreground: var(--foreground);
     --muted: light-dark(#f4f4f4, #18181b);
-    --muted-foreground: light-dark(#595959, #a1a1aa);
+    --muted-foreground: light-dark(#595959, #b0b0ba);
     --border: light-dark(#e0e0e0, #27272a);
     --input: light-dark(#858585, #71717a);
-    --ring: light-dark(#c91b2b, #ff6574);
+    --control: light-dark(var(--background), color-mix(in srgb, var(--muted), var(--foreground) 4%));
+    --control-hover: light-dark(var(--muted), color-mix(in srgb, var(--muted), var(--foreground) 8%));
+    --control-border: light-dark(var(--input), var(--border));
+    --ring: light-dark(#c90029, #ff6685);
     --radius: 0.625rem;
 
     /* Keep white labels readable on filled controls, including hover. */
-    --brand: #e52535;
-    --brand-text: light-dark(#c91b2b, #ff6574);
-    --primary: light-dark(#cf1929, #d51e30);
-    --primary-hover: #bd1726;
+    --brand: #ff0033;
+    --brand-text: light-dark(#c90029, #ff6685);
+    --primary: #de002c;
+    --primary-hover: #c90029;
     --primary-foreground: #ffffff;
     --secondary: light-dark(#000000, #27272a);
     --secondary-foreground: light-dark(#ffffff, #f4f4f5);
     --accent: light-dark(#000000, #18181b);
     --accent-foreground: light-dark(#ffffff, #f4f4f5);
 
-    --positive: light-dark(#147344, #79d6a3);
+    --positive: light-dark(#147344, #22c55e);
     --positive-foreground: #000000;
-    --negative: light-dark(#c21b20, #f87171);
+    --negative: light-dark(#c21b20, #ff454f);
     --negative-foreground: light-dark(#ffffff, #09090b);
     --destructive: var(--negative);
     --destructive-foreground: var(--negative-foreground);
-    --warning: light-dark(#eab308, #e6b96a);
+    --warning: light-dark(#eab308, #facc15);
     --attention: light-dark(#875500, var(--warning));
     --warning-foreground: #000000;
     --caution: light-dark(#f97316, #ef9e58);
     --caution-foreground: #000000;
 
-    --essential: light-dark(#265584, #93b9e7);
-    --essential-tag: light-dark(#e4effc, #24374f);
-    --essential-bar: light-dark(#4778a9, #6c94c5);
-    --fun: light-dark(#694496, #cba8f4);
-    --fun-tag: light-dark(#f1e8fc, #392b4c);
-    --fun-bar: light-dark(#8059a9, #a98bce);
-    --reserve: light-dark(#80521c, #e1bd87);
-    --reserve-tag: light-dark(#fff1db, #403322);
+    --essential: light-dark(#265584, #60a5fa);
+    --essential-tag: light-dark(#e4effc, #14284d);
+    --essential-bar: light-dark(#4778a9, #3b82f6);
+    --fun: light-dark(#9a410a, #fb923c);
+    --fun-tag: light-dark(#fff0e3, #382010);
+    --fun-bar: light-dark(#c3520c, #f97316);
+    --reserve: light-dark(#7135a6, #c084fc);
+    --reserve-accent: light-dark(#7135a6, #a855f7);
+    --reserve-tag: light-dark(#f3e7ff, #2b1640);
 
     --sidebar: light-dark(#ffffff, #0c0c0e);
     --sidebar-foreground: var(--foreground);
     --sidebar-primary: var(--primary);
     --sidebar-primary-foreground: var(--primary-foreground);
     --sidebar-accent: light-dark(#000000, #18181b);
-    --sidebar-accent-foreground: light-dark(#ffffff, #ff6574);
+    --sidebar-accent-foreground: light-dark(#ffffff, var(--brand-text));
     --sidebar-border: var(--border);
     --sidebar-ring: var(--ring);
     --chart-1: var(--brand);
-    --chart-2: var(--foreground);
-    --chart-3: var(--muted-foreground);
-    --chart-4: light-dark(#a6a6a6, #595959);
-    --chart-5: light-dark(#d9d9d9, #2b2b2b);
+    --chart-2: var(--essential-bar);
+    --chart-3: var(--fun-bar);
+    --chart-4: var(--reserve-accent);
+    --chart-5: var(--attention);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -141,11 +149,64 @@
     color-scheme: dark;
 }
 
+/* Keep the same Radix dialog and form mounted across the mobile breakpoint. */
+.entry-dialog {
+  --popover: light-dark(#ffffff, #131316);
+  --muted-foreground: light-dark(#595959, #a1a1aa);
+  --control: light-dark(#ffffff, #242428);
+  --control-hover: light-dark(#f4f4f4, #303036);
+  --control-border: light-dark(var(--input), #303036);
+  border-color: var(--control-border);
+}
+
+@media (width < 48rem) {
+  .entry-dialog {
+    inset: auto 0 0;
+    max-width: none;
+    translate: none;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .entry-dialog[data-state="open"] {
+    animation: entry-dialog-in 150ms ease-out;
+  }
+  @keyframes entry-dialog-in {
+    from { opacity: 0; scale: 0.98; }
+  }
+  @media (width < 48rem) {
+    .entry-dialog[data-state="open"] {
+      animation-name: entry-sheet-in;
+    }
+    @keyframes entry-sheet-in {
+      from { opacity: 0; translate: 0 1rem; }
+    }
+  }
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
     }
-  :where(button, a, input, select, textarea):focus-visible {
+  :where(button, a[href], select, summary, input[type="date"], input[type="button"], input[type="submit"],
+    input[type="radio"], input[type="checkbox"], label:has(input[type="radio"], input[type="checkbox"])) {
+    cursor: pointer;
+  }
+  :where(input:not([type]), input:is([type="text"], [type="email"], [type="password"], [type="search"], [type="number"]), textarea) {
+    cursor: text;
+  }
+  :where(:disabled, [aria-disabled="true"], label:has(:disabled)) {
+    cursor: not-allowed;
+  }
+  :where(input[readonly], textarea[readonly]) {
+    cursor: default;
+  }
+  select[aria-invalid="true"] {
+    border-color: var(--destructive);
+  }
+  :where(button, a, input, select, textarea, summary):focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
   }
@@ -182,7 +243,7 @@
   }
 }
 
-/* Keep the existing category lists available during the dashboard transition. */
+
 .dash-grid,
 .dash-main,
 .dash-buckets,
@@ -229,6 +290,115 @@
 }
 
 .dash-grid .pod-metric {
-  font-size: clamp(1.5rem, 1rem + 3cqi, 2.25rem);
+  font-size: clamp(1.5rem, 1rem + 3cqi, 2rem);
+}
+
+.dash-buckets .pod-metric {
+  font-size: clamp(1.5rem, 8cqi, 2.25rem);
+}
+.dash-grid :is(.dash-support > section, .dash-buckets > section, .statement) {
+  border-color: transparent;
+}
+.dash-grid .dash-buckets > section:has([aria-pressed="true"]) {
+  border-color: var(--bucket-accent);
+}
+[data-bucket="essential"] { --bucket-accent: var(--essential-bar); }
+[data-bucket="fun"] { --bucket-accent: var(--fun-bar); }
+
+.statement {
+  container-type: inline-size;
+}
+.statement-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) fit-content(8rem) 1rem;
+  align-items: center;
+  gap: .25rem .5rem;
+}
+.statement-source {
+  grid-column: 1;
+  min-width: 0;
+}
+.statement-amount {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.statement-chevron {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+}
+@container (min-width: 460px) {
+  .statement-list {
+    display: grid;
+    align-content: start;
+    grid-template-columns: minmax(0, 1fr) fit-content(10rem) fit-content(12rem) 1rem;
+    column-gap: .75rem;
+  }
+  /* Share the widest amount across rows, including across date groups. */
+  .statement-list > div,
+  .statement-list [data-slot="collapsible"],
+  .statement-row {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    column-gap: inherit;
+  }
+  .statement-list h3,
+  .statement-list [data-slot="collapsible-content"] {
+    grid-column: 1 / -1;
+  }
+  .statement-source {
+    grid-column: 2;
+    justify-self: end;
+    align-items: flex-end;
+    text-align: right;
+    max-width: 100%;
+  }
+  .statement-amount { grid-column: 3; grid-row: 1; }
+  .statement-chevron { grid-column: 4; grid-row: 1; }
+}
+@container shell (min-width: 1280px) {
+  .dash-grid {
+    min-height: 0;
+    flex: 1;
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .dash-main,
+  .dash-support {
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+  }
+  .dash-main {
+    grid-template-rows: auto minmax(18rem, 1fr);
+  }
+  .dash-main .statement {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .dash-main .statement-list {
+    flex: 1;
+    min-height: 0;
+    max-height: none;
+  }
+  .dash-support {
+    grid-template-rows: auto minmax(15rem, 1fr) minmax(14rem, 1fr);
+  }
+  .dash-support > section {
+    min-height: 0;
+    overflow-y: auto;
+  }
+  .dash-support > section > ul { max-height: none; }
+}
+@media (pointer: coarse) {
+  [data-slot="button"], .statement-row, nav a {
+    min-height: 2.75rem;
+  }
+  [data-slot="button"][data-size^="icon"] { min-width: 2.75rem; }
+  [data-slot="input"], select { min-height: 2.75rem; }
+  [data-slot="button"][data-size="icon"] { width: 2.75rem; }
+  .dash-grid .statement-list { max-height: none; }
 }
 

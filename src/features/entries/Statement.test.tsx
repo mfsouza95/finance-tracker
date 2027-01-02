@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter } from 'react-router-dom'
 import { expect, it, vi } from 'vitest'
 
+import * as collapsible from '@/components/ui/collapsible'
 import { MetricsPage } from '@/features/metrics/MetricsPage'
 import type { Month } from '@/features/months/hooks'
 import { SelectedMonthContext } from '@/features/months/selectedMonth'
@@ -40,14 +41,34 @@ function render(status: 'open' | 'closed', metrics = false) {
   )
 }
 
-it('renders a single date heading and labels both reserve outflows without guessing their origin', () => {
+it('shows the reserve badges without the origin message when rows are collapsed', () => {
   const html = render('open')
   expect(html.match(/31\/10\/2026/g)).toHaveLength(1)
-  expect(html.match(/Origem não identificada/g)).toHaveLength(2)
+  expect(html).not.toMatch(/origem não identificada/i)
   expect(html).toContain('Viagem')
   expect(html).toContain('Reserva sem vínculo')
+  expect(html).toContain('bg-reserve-accent')
+  expect(html).toContain('bg-essential-bar')
+  expect(html).toContain('statement-amount font-semibold')
+  expect(html).toContain('aria-expanded="false"')
+  expect(html.indexOf('statement-chevron')).toBeGreaterThan(html.indexOf('statement-amount'))
   expect(html).toContain('Sem descrição')
   expect(html).toContain('href="/metricas"')
+})
+
+it('shows the origin message only inside expanded reserve details', () => {
+  const { Collapsible } = collapsible
+  const spy = vi.spyOn(collapsible, 'Collapsible').mockImplementation((props) => (
+    <Collapsible {...props} defaultOpen />
+  ))
+  try {
+    const html = render('open')
+    expect(html.match(/origem não identificada/gi)).toHaveLength(2)
+    expect(html).toContain('Saída de Viagem · origem não identificada')
+    expect(html).toContain('Saída de Reserva sem vínculo · origem não identificada')
+  } finally {
+    spy.mockRestore()
+  }
 })
 
 it('carries the bucket to Metrics, keeps archived groups and exposes management only when open', () => {

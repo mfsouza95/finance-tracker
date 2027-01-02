@@ -61,7 +61,7 @@ export function RecurringPanel() {
   return (
     <section className="flex h-full flex-col gap-3 rounded-lg border border-border bg-card p-4">
       <div className="flex items-center justify-between">
-        <h2 className="text-sm font-medium tracking-wide text-muted-foreground uppercase">
+        <h2 className="text-base font-semibold">
           Recorrentes
         </h2>
         <Dialog open={createOpen} onOpenChange={setCreateOpen}>
@@ -105,7 +105,7 @@ export function RecurringPanel() {
           <p role="status">Carregando…</p>
         ) : (
           <>
-            <Money cents={totals.essential + totals.fun} tone="neutral" size="lg" />
+            <Money cents={totals.essential + totals.fun} tone="neutral" size="xl" />
             <p>Essencial <Money cents={totals.essential} tone="neutral" size="sm" /> · Lazer <Money cents={totals.fun} tone="neutral" size="sm" /></p>
           </>
         )}
@@ -118,7 +118,7 @@ export function RecurringPanel() {
           description="Assinaturas e parcelas geram entradas automaticamente ao abrir o mês."
         />
       ) : (
-        <ul className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto pr-1">
+        <ul className="flex min-h-0 flex-1 flex-col divide-y divide-border/60 overflow-y-auto pr-1">
           {rows.map(({ t, progress, blocked }) => (
             <TemplateRow
               key={t.id}
@@ -152,20 +152,20 @@ function TemplateRow({
 
   return (
     <li
-      className={`rounded-lg border border-border p-3 ${t.active ? 'bg-card' : 'bg-muted'}`}
+      className="py-2"
     >
       <div className="flex items-baseline justify-between gap-2">
-        <span className="truncate text-sm font-medium">{t.label}</span>
+        <span className="break-words min-w-0 text-sm font-medium">{t.label}</span>
         <Money cents={t.amount_cents} size="sm" tone="neutral" />
       </div>
       <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
-        <span className="text-muted-foreground text-xs">
-          {t.bucket === 'essential' ? 'Essencial' : 'Lazer'} · {t.categories?.name ?? 'Sem categoria'} · dia {t.day_of_month}
+        <span className="min-w-0 break-words text-muted-foreground text-xs">
+          <Badge variant={t.bucket === 'essential' ? 'essential' : 'fun'}>{t.bucket === 'essential' ? 'Essencial' : 'Lazer'}</Badge> · {t.categories?.name ?? 'Sem categoria'} · dia {t.day_of_month}
           {payment.success && ` · ${paymentLabels[payment.data]}`}
           {progress !== null &&
             ` · desde ${monthLabel(t.first_year!, t.first_month!)}`}
         </span>
-        <span className="flex items-center gap-1.5">
+        <span className="flex flex-wrap items-center gap-1.5">
           {progress !== null && (
             <Badge variant={done ? 'secondary' : 'outline'}>{progress}</Badge>
           )}
@@ -178,7 +178,7 @@ function TemplateRow({
           <Button
             variant="ghost"
             size="sm"
-            className="h-6 px-2 text-xs"
+            className="h-7 px-2 text-xs"
             onClick={() =>
               setActive.mutate({ templateId: t.id, active: !t.active })
             }
@@ -201,7 +201,7 @@ function EditTemplateForm({ template, categories, onDone }: {
   const [category, setCategory] = useState(template.category_id ?? '')
   const [payment, setPayment] = useState(template.payment_method ?? '')
   const [applyOpen, setApplyOpen] = useState(true)
-  const selectStyle = 'mt-1 h-9 w-full rounded-md border border-input bg-background px-2'
+  const selectStyle = 'mt-1 h-9 w-full rounded-md border border-control-border bg-control enabled:hover:bg-control-hover disabled:opacity-50 px-2'
 
   return (
     <form className="flex flex-col gap-3" onSubmit={(event) => {
@@ -379,7 +379,7 @@ function CreateTemplateForm({
         </label>
         <select
           id="tpl-category"
-          className="border-input bg-background h-9 rounded-md border px-3 text-sm"
+          className="min-w-0 max-w-full border-control-border bg-control enabled:hover:bg-control-hover disabled:opacity-50 h-9 rounded-md border px-3 text-sm"
           value={categoryId}
           onChange={(e) => setCategoryId(e.target.value)}
         >

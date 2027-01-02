@@ -13,7 +13,7 @@ Read [Business rules](docs/BUSINESS_RULES.md) before changing product behavior. 
 - Supabase Postgres, Auth, RLS and SQL RPCs. Keep atomic operations in Postgres. Update `src/lib/database.types.ts` with schema changes.
 - TanStack Query persists its cache in localStorage. Use JSON-compatible query results. Clear the cache on sign-out and share the authenticated user ID through the existing context. Never persist credentials in application code.
 - React Hook Form and Zod Mini for sign-in and expense forms. Reuse `entrySchema.ts` and `PaymentButtons.tsx` for payment options.
-- Routes live in `src/App.tsx`. Navigation, the selected month and the global expense sheet live in `src/app/AppLayout.tsx` and `src/features/months/`. Keep queries and mutations in the owning feature folder.
+- Routes live in `src/App.tsx`. Navigation and the selected month live in `src/app/AppLayout.tsx` and `src/features/months/`. The global expense dialog lives in `src/features/entries/AddEntryDialog.tsx`. Keep queries and mutations in the owning feature folder.
 
 ## Commands
 
@@ -41,7 +41,7 @@ pnpm exec supabase migration new <name>
 
 1. **Money is integer cents** (`bigint` in DB, `number` of cents in TS). Never use floats for money. One formatter (`Intl.NumberFormat`, pt-BR, BRL) for display.
 2. **Buckets from net income:** `essential = floor(net * essential_pct / 100)`, `fun = floor(net * fun_pct / 100)`, `invest_target = net - essential - fun` (absorbs rounding so the three always sum to net). Default split 50/30/20, configurable. Percentages are snapshotted on the month when it is opened.
-3. **Rest per bucket** = bucket budget minus sum of entries in that bucket. There are **no per-category limits**. Rest `>= 0` is positive (green), negative is overspent (red).
+3. **Rest per bucket** = bucket budget minus sum of entries in that bucket. There are **no per-category limits**. Rest `>= 0` is available (neutral text), negative is overspent (red). Reserve green for a surplus or positive financial result.
 4. **Month total to spend** = `net - invest_target + extras` (extras go entirely to Lazer).
 5. **Expected investment** = `invest_target + essential_rest + fun_rest` (leftover flows into investment; overspending reduces it).
 6. **Grouping is a query, not stored data.** A category row shows `SUM(amount)` and `COUNT(*)` of its entries and expands to show each entry. Each purchase is always its own row.
@@ -72,7 +72,7 @@ pnpm exec supabase migration new <name>
 - Semantic tokens `--positive` and `--negative`; never hardcode green/red in components. Pair colour with an icon or sign.
 - NavigationShell owns the five route links. Keep the toggle fixed and push the header and page together. From 768 px up, remember the sidebar preference and keep all five links accessible by icon, name and tooltip when collapsed. On smaller screens collapse on route selection and restore focus to the toggle.
 - Show the selected month's status and dates in the header. Keep the dismissible deadline notice in normal flow and identify the latest open month when it differs from the selection. Confirm the target month before closing.
-- Measure dashboard breakpoints against the remaining shell width. Stack the buckets below 640 px and place them side by side from 640 px. From 1280 px, use two regions with the support cards on the right. Keep the header and bottom sheet usable at mobile widths.
+- Measure dashboard breakpoints against the remaining shell width. Stack the buckets below 640 px and place them side by side from 640 px. From 1280 px, use two regions with the support cards on the right. Keep the header and expense form usable at mobile widths. Use a centered dialog from 768 px and a bottom sheet below that width, with one form and shared validation.
 - Use tabular numerals for money. Default UI language pt-BR, keep strings i18n-ready for English.
 
 ## Testing requirements

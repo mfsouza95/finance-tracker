@@ -41,7 +41,7 @@ export function MonthNav({ showPicker = false }: { showPicker?: boolean }) {
         {showPicker ? (
           <select
             aria-label="Mês das métricas"
-            className="h-8 w-40 min-w-0 rounded-md border border-input bg-background px-1 text-sm capitalize sm:w-48"
+            className="h-8 w-40 min-w-0 rounded-md border border-control-border bg-control enabled:hover:bg-control-hover disabled:opacity-50 px-1 text-sm capitalize sm:w-48"
             disabled={!periods?.length}
             value={current?.id ?? ''}
             onChange={(event) => {

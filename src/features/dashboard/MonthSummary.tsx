@@ -20,7 +20,7 @@ export function MonthSummary({ month }: { month: Month }) {
           className="flex h-full flex-col rounded-lg border border-border bg-card p-4"
         >
           <header className="flex items-center justify-between gap-2">
-            <h2 className="text-sm font-medium tracking-wide text-muted-foreground uppercase">
+            <h2 className="text-base font-semibold">
               Visão do mês
             </h2>
             <Badge variant={isOpen ? 'secondary' : 'outline'}>
@@ -32,7 +32,7 @@ export function MonthSummary({ month }: { month: Month }) {
             {isOpen ? 'Investimento previsto' : 'Investimento realizado'}
           </p>
           {isOpen ? (
-            ready ? <Money cents={expected} size="xl" className="pod-metric" /> : '—'
+            ready ? <Money cents={expected} tone="balance" size="xl" className="pod-metric" /> : '—'
           ) : (
             month.invested_cents === null ? '—' : <Money cents={month.invested_cents} size="xl" className="pod-metric" />
           )}
@@ -51,7 +51,7 @@ export function MonthSummary({ month }: { month: Month }) {
             </p>
           )}
 
-          <dl className="mt-4 grid min-h-0 flex-1 grid-cols-2 gap-x-4 gap-y-2 overflow-y-auto pr-1 text-sm">
+          <dl className="mt-3 grid min-h-0 flex-1 grid-cols-2 gap-x-4 gap-y-2 break-words text-sm">
             <div>
               <dt className="text-muted-foreground text-xs">Renda líquida</dt>
               <dd>
@@ -62,7 +62,7 @@ export function MonthSummary({ month }: { month: Month }) {
               <div>
                 <dt className="text-muted-foreground text-xs">Extras</dt>
                 <dd>
-                  <Money cents={extrasCents} size="sm" sign="sign" />
+                  <Money cents={extrasCents} tone="positive" size="sm" sign="sign" />
                 </dd>
               </div>
             )}
@@ -85,7 +85,7 @@ export function MonthSummary({ month }: { month: Month }) {
             {!isOpen && (
               <div>
                 <dt className="text-muted-foreground text-xs">Investimento previsto</dt>
-                <dd>{ready ? <Money cents={expected} size="sm" /> : '—'}</dd>
+                <dd>{ready ? <Money cents={expected} tone="balance" size="sm" /> : '—'}</dd>
               </div>
             )}
           </dl>

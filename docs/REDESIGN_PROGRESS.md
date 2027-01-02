@@ -76,7 +76,7 @@ Etapa 04 validada e aprovada pelo proprietário. Commit local `a882626` em `feat
 
 ## Etapa 05 · Visão do mês, Recorrentes e Planejamento
 
-Etapa 05 validada e aprovada pelo proprietário.
+Etapa 05 validada e aprovada pelo proprietário. Commit local `39c0308` em `feat/ux-ui-redesign`.
 
 - A Home reúne seis componentes. Visão do mês destaca a previsão em aberto e o realizado após o fechamento. A comparação com a meta usa a previsão. Os controles de ajuste, extras, fechamento e reabertura continuam disponíveis.
 - Recorrentes mostra o compromisso ativo do mês do calendário por pote e no total, com a lista individual e gestão. Modelos inativos, arquivados ou fora da janela ficam fora do indicador. O cálculo é informativo.
@@ -84,6 +84,37 @@ Etapa 05 validada e aprovada pelo proprietário.
 - Typecheck, lint, build e 78 testes em dez arquivos passaram. Os três novos testes de renderização cobrem elegibilidade dos modelos, previsão negativa e realizado, metas e atalhos. A primeira execução do teste de resumo usou cache vencido. A fixture agora mantém os dados válidos durante a renderização. Escopo TSX e Markdown, conforme filtro de UI do CI.
 - Validação do proprietário recebida. A verificação automatizada usou dados em memória.
 
-## Pendência para a Etapa 06
+## Etapa 06 · Refinamento visual e responsividade
 
-Conferir e corrigir o alinhamento vertical das pílulas e dos valores monetários no extrato unificado, inclusive com nomes longos e linhas quebradas. A etapa aguarda autorização.
+Etapa 06 aprovada pelo proprietário em `feat/ux-ui-redesign`. As decisões finais abaixo substituem as versões intermediárias.
+
+### Paleta e hierarquia
+
+- No tema escuro, o fundo usa #09090B, os cards #111113, as superfícies secundárias #18181B e as divisórias #27272A. Texto principal #F4F4F5 e secundário #B0B0BA. O tema claro permanece disponível.
+- A identidade usa escarlate #FF0033. Os botões primários usam #DE002C e #C90029 ao passar o cursor, com texto branco e contraste de 5,07:1 e 5,97:1. Campos, selects e botões secundários usam superfícies discretamente elevadas, bordas escuras e foco visível. O cursor acompanha o estado do controle.
+- Essencial usa azul #60A5FA, Lazer laranja #FB923C e Reservas violeta #C084FC no tema escuro. Os saldos mensais disponíveis e os valores ordinários usam texto neutro. Verde #22C55E indica superávit, resultados positivos, Extras na Visão do mês e os saldos de Restante hoje e Restante semana a partir de zero. Déficits usam vermelho #FF454F e os alertas mantêm suas cores próprias.
+- A Home mantém a hierarquia de saldos, Ritmo e investimento, a lista compacta de recorrentes e a identificação da reserva em Planejamento. A partir de 1280 px úteis, extrato e apoio têm rolagem interna. Em telas menores, a página pode rolar verticalmente.
+
+### Novo lançamento
+
+- O formulário único usa dialog Radix centralizado de até 512 px a partir de 768 px e folha inferior abaixo desse limite. O redimensionamento preserva os campos. Escape e Cancelar fecham o dialog e devolvem o foco ao acionador.
+- No tema escuro, o fundo usa #131316, os campos #242428, o hover e a borda externa #303036, as divisórias #27272A e o texto secundário #A1A1AA. O fundo externo escurece a 55% com blur de 2 px. A entrada dura 150 ms no desktop.
+- A ordem visual e de teclado começa pelo valor, seguido de Descrição (opcional) em largura total, pagamento, Data e Pote ou categoria. Os dois últimos dividem a linha no desktop e ficam empilhados no celular. Pix, Débito e Crédito têm ícones acima dos textos. Cancelar fica à esquerda como ação textual e Lançar à direita com ícone de adição e texto em negrito.
+- O valor recebe foco inicial, com prefixo R$, dígitos tabulares de 32–36 px e fundo transparente. A linha inferior cinza escura fica escarlate no foco. A máscara BRL preenche da direita para a esquerda a partir dos centavos. Digitar 2590 resulta em R$ 25,90. Backspace remove o último dígito e a colagem interpreta reais pelo parser existente.
+- A descrição continua vinculada a `note`. Os campos condicionais, as validações e o envio em centavos inteiros preservam o contrato financeiro.
+
+### Extrato unificado
+
+- A partir de 460 px internos, o CSS Grid compartilha as colunas entre grupos de datas. A descrição ocupa o espaço flexível. O conjunto à direita reúne pílula de até 10 rem, valor de até 12 rem e chevron de 1 rem, com intervalos de 0,75 rem. Pílulas e valores têm alinhamento independente à direita.
+- Abaixo de 460 px, a pílula fica sob a descrição. O valor e o chevron permanecem à direita. Nomes extensos de reservas usam reticências e valores largos podem quebrar linha.
+- A bolinha indica a origem antes da descrição. O valor usa texto neutro semibold e números tabulares. O chevron aponta para baixo na linha recolhida e para cima na expandida. Nas saídas de reservas, “origem não identificada” aparece somente no detalhe expandido.
+
+### Verificação
+
+- Typecheck, lint, build e 92 testes em 11 arquivos aprovados. A cobertura inclui máscara, colagem, apagamento, validação, conversão e apresentação das saídas de reservas.
+- Reset e pgTAP em instância descartável com 263 testes aprovados em 20 arquivos. Instância e diretório temporário removidos.
+- A prévia automatizada no navegador integrado excedeu o tempo de conexão. A aprovação visual veio da validação do proprietário. A matriz completa de resoluções da seção 5.3 permanece sem verificação automatizada.
+
+### Melhoria futura fora do revamp
+
+Reavaliar o contraste entre fundo, cards e controles neutros para facilitar a distinção das superfícies. A paleta aprovada permanece em uso.

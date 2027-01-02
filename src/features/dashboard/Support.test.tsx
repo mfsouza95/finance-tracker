@@ -56,6 +56,9 @@ it('distinguishes the confirmed investment from the forecast and preserves signe
   expect(html).toContain(formatCents(-10000))
   expect(html).toContain('abaixo da meta')
   expect(html).toContain('Reabrir mês')
+  client.setQueryData(['extras', 'm'], [{ id: 'extra', received_on: '2026-11-05', amount_cents: 2500 }])
+  const withExtras = render(<MonthSummary month={month} />, client)
+  expect(withExtras).toContain(`text-positive">+${formatCents(2500)}`)
 })
 
 it('shows accumulated balances and goals without activating funds', () => {

@@ -19,7 +19,7 @@ export function PlanningCard() {
       <h2 className="font-semibold">Planejamento</h2>
       <p className="text-xs text-muted-foreground">Saldos acumulados</p>
       <div className="mt-3 flex items-center justify-between">
-        <h3 className="text-sm font-medium">Reservas</h3>
+        <h3 className="text-sm font-medium text-reserve"><span className="mr-2 inline-block size-2 rounded-full bg-reserve-accent" aria-hidden="true" />Reservas</h3>
         <Button asChild size="sm" variant="outline"><Link to="/reservas">Ver reservas</Link></Button>
       </div>
       {banks.isError || balances.isError ? <p role="alert">Falha ao carregar reservas.</p> :
@@ -28,7 +28,7 @@ export function PlanningCard() {
           <ul className="max-h-48 divide-y overflow-y-auto">
             {live.map((bank) => (
               <li key={bank.id} className="flex flex-wrap items-center gap-2 py-2 text-sm">
-                <span className="flex-1 break-words">{bank.name}</span>
+                <span className="min-w-0 flex-1 break-words">{bank.name}</span>
                 <span className="text-xs text-muted-foreground">{bank.active ? 'Ativa' : 'Inativa'}</span>
                 <Money cents={balances.data?.[bank.id] ?? 0} size="sm" tone="neutral" />
               </li>
@@ -50,7 +50,7 @@ export function PlanningCard() {
               return (
                 <li key={piggy.id} className="space-y-1 py-2 text-sm">
                   <div className="flex flex-wrap justify-between gap-2">
-                    <span className="break-words">{piggy.name}</span>
+                    <span className="min-w-0 break-words">{piggy.name}</span>
                     <Money cents={saved} size="sm" tone="neutral" />
                   </div>
                   <p className="text-xs text-muted-foreground">

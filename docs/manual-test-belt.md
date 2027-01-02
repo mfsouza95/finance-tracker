@@ -29,8 +29,11 @@ Use [local setup](../README.md#desenvolvimento-local) with disposable test data.
 
 ## 4. Entries
 
-- [ ] "Lançar gasto" opens the sheet; missing pote, invalid amount or missing payment method shows a validation message
-- [ ] Amount formats work: `25,90`, `25.90`, `1.250`, `1.250,00`
+- [ ] "Lançar gasto" opens Novo lançamento, centered at 768 px or wider and anchored to the bottom below 768 px. Check the month and initial focus on Valor. Missing pote, invalid amount or missing payment method shows a validation message.
+- [ ] Tab through Valor, Descrição, payment, Data, Pote ou categoria, Cancelar and Lançar. Check that Data and Pote ou categoria share a row on desktop and stack on mobile. Use arrows to change payment. Escape and Cancelar restore focus to Lançar gasto without submitting. Resize across 768 px with a draft and check that fields retain their values.
+- [ ] At 360 px, check the keyboard, scroll and bottom actions. With reduced motion enabled, open and close without animated movement.
+- [ ] Type 123456 in Valor. Check the sequence 0,01 → 0,12 → 1,23 → 12,34 → 123,45 → 1.234,56. Backspace reverses the sequence until the field is empty. Verify the R$ prefix and the focus indicator.
+- [ ] Paste `25,90`, `25.90`, `1.250`, `R$ 1.250,00` and `12`. The last value is R$ 12,00. Check that zero, negative and malformed values fail validation. Submit R$ 25,90 and check the recorded value.
 - [ ] Date outside the viewed month → accepted (months are labelled buckets; any date can be recorded into them)
 - [ ] Entry appears by payment date on Home and under its category in Métricas; count and sum update; bucket card Gasto/Restante update; summary Restante drops
 - [ ] Overspend a bucket → Restante goes negative, progress bar red
@@ -40,7 +43,7 @@ Use [local setup](../README.md#desenvolvimento-local) with disposable test data.
 - [ ] Date defaults to today clamped to the selected month.
 
 - [ ] Toggle each bucket card with click, Enter and Space. Check the matching filter, second click back to Todos and reset on month change. Follow Ver todos em Métricas and check the month and bucket.
-- [ ] Check a reserve outflow with payment, a completion adjustment and an outflow after fund removal. All appear only in Todos with neutral origin labels. Deposits remain in the source bucket.
+- [ ] Check a reserve outflow with payment, a completion adjustment and an outflow after fund removal. All appear only in Todos. The collapsed row shows the reserve badge. Expand it to see “origem não identificada”. Deposits remain in the source bucket.
 
 ## 4b. Métricas
 
@@ -62,7 +65,7 @@ Use [local setup](../README.md#desenvolvimento-local) with disposable test data.
 
 - [ ] "Fechar mês" → dialog shows Investimento previsto, invested field prefilled
 - [ ] Confirm → month badge flips to Fechado
-- [ ] After close: no delete buttons on entries, no "Gerenciar categorias", no Ajustar/Fechar buttons, add-entry sheet says read-only
+- [ ] After close: no delete buttons on entries, no "Gerenciar categorias", no Ajustar/Fechar buttons, add-entry dialog says read-only
 - [ ] History shows a row: month name, líquido, per-bucket rest, invested
 - [ ] Reload → month stays closed
 - [ ] "Reabrir mês" → confirm → month is open again: entries editable, settings/add back, history row gone
@@ -72,7 +75,7 @@ Use [local setup](../README.md#desenvolvimento-local) with disposable test data.
 
 - [ ] At desktop width, collapse the sidebar → five icon links have accessible names, tooltips and an active state. Navigate with Tab and Enter, use Back/Forward and reload to check the sidebar preference.
 - [ ] Below 768 px, open the menu → page content is inert. Select a route or press Escape → menu closes and focus returns to the toggle.
-- [ ] Check the header and global expense sheet for an open, closed and unregistered month. The sheet names the selected month and only shows the form for an open month.
+- [ ] Check the header and global expense dialog for an open, closed and unregistered month. The dialog names the selected month and only shows the form for an open month.
 
 - [ ] Close the current month → ◀/▶ arrows in the header navigate months
 - [ ] Navigate to a future month → "ainda não começou" message, no open form
@@ -144,7 +147,7 @@ Use [local setup](../README.md#desenvolvimento-local) with disposable test data.
 - [ ] Reserva ativa card → the new bank shows; with 2+ active banks, ◀/▶ cycle through them (e.g. `1/2`)
 - [ ] Depositar (+ icon): put 100 in Essencial only → a "Reservas" category appears in Essencial with the entry; Essencial Gasto rises 100; bank balance shows 100
 - [ ] Depositar with a split (Essencial + Lazer) → one entry in each bucket, balance = the sum
-- [ ] "Lançar gasto" → the bank's name appears under a Reservas optgroup; log an entry against it → it shows nowhere in Essencial/Lazer, appears in the Reserva ativa card, balance drops
+- [ ] "Lançar gasto" → the bank's name appears under a Reservas optgroup; log an entry against it → it shows nowhere in Essencial/Lazer, appears in Todos as an unidentified outflow, balance drops
 - [ ] Try to log more than the bank has → rejected ("insufficient fund balance")
 - [ ] Switch the bank off → it disappears from the add-entry select and the Reserva ativa card, stays in the Reservas list
 - [ ] Reserva ativa card with 5+ spends → list scrolls, every spend reachable, card height stays fixed

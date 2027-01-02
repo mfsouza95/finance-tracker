@@ -3,8 +3,8 @@ import { formatCents } from '@/lib/money'
 
 export interface MoneyProps {
   cents: number
-  /** 'auto' colours by sign: >= 0 positive, < 0 negative. */
-  tone?: 'positive' | 'negative' | 'neutral' | 'auto'
+  /** Balance uses neutral text for available funds and negative for deficits. */
+  tone?: 'positive' | 'negative' | 'neutral' | 'balance' | 'auto'
   /** 'sign' adds an explicit + on positive amounts (negatives already show -). */
   sign?: 'sign' | 'none'
   size?: 'sm' | 'base' | 'lg' | 'xl'
@@ -25,8 +25,9 @@ export function Money({
   size = 'base',
   className,
 }: MoneyProps) {
-  const resolved =
-    tone === 'auto' ? (cents < 0 ? 'negative' : 'positive') : tone
+  const resolved = tone === 'auto' || tone === 'balance'
+    ? cents < 0 ? 'negative' : tone === 'balance' ? 'neutral' : 'positive'
+    : tone
   const colors = {
     positive: 'text-positive',
     negative: 'text-negative',
