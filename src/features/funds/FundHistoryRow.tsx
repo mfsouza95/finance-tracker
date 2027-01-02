@@ -29,9 +29,9 @@ export function FundHistoryRow({
   return (
     <Collapsible>
       <div className="flex items-center gap-1">
-        <CollapsibleTrigger className="group flex flex-1 items-center gap-2 rounded-md px-2 py-2 text-left hover:bg-muted">
+        <CollapsibleTrigger className="group flex min-w-0 flex-1 items-center gap-2 rounded-md px-2 py-2 text-left hover:bg-muted">
           <ChevronRight className="size-4 shrink-0 transition-transform group-data-[state=open]:rotate-90" />
-          <span className="flex-1 truncate text-sm font-medium">
+          <span className="min-w-0 flex-1 break-words text-sm font-medium">
             {fund.name}
           </span>
           <span className="text-muted-foreground text-xs tabular-nums">

@@ -110,9 +110,13 @@ it('uses the saved baseline and counts deposits only in monthly spending', () =>
 it('labels overdue and calendar-end pace without changing saved figures', () => {
   const overdue = render(older, { ...latest, closes_on: '2026-11-04' })
   expect(overdue).toContain('Prazo da fatura passou · ritmo considera 1 dia')
+  const dueToday = render(older, { ...latest, closes_on: '2026-11-05' })
+  expect(dueToday).toContain('Fatura hoje · ritmo considera 1 dia')
+  const upcoming = render(older, { ...latest, closes_on: '2026-11-08' })
+  expect(upcoming).toContain('4 dias até a fatura, incluindo hoje')
   const fallback = render(older, { ...latest, closes_on: null })
-  expect(fallback).toContain('26 dias até o fim do mês')
-  for (const html of [overdue, fallback]) expect(html).toContain(formatCents(6_000))
+  expect(fallback).toContain('26 dias até o fim do mês, incluindo hoje')
+  for (const html of [overdue, dueToday, upcoming, fallback]) expect(html).toContain(formatCents(6_000))
 })
 
 it('keeps the cards available without a budget or an open month', () => {

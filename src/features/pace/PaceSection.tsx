@@ -107,7 +107,9 @@ export function PaceSection({ viewedMonth, children }: PaceSectionProps) {
               <p className="text-muted-foreground">
                 {bound < today
                   ? `${month.closes_on ? 'Prazo da fatura' : 'Fim do mês'} passou · ritmo considera 1 dia`
-                  : `${remainingDays} ${remainingDays === 1 ? 'dia' : 'dias'} até ${month.closes_on ? 'a fatura' : 'o fim do mês'}`}
+                  : remainingDays === 1
+                    ? `${month.closes_on ? 'Fatura' : 'Fim do mês'} hoje · ritmo considera 1 dia`
+                    : `${remainingDays} dias até ${month.closes_on ? 'a fatura' : 'o fim do mês'}, incluindo hoje`}
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">

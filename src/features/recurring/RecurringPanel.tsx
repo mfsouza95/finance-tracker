@@ -71,7 +71,7 @@ export function RecurringPanel() {
               Novo
             </Button>
           </DialogTrigger>
-          <DialogContent>
+          <DialogContent className="grid-cols-1 max-h-[90dvh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle>Novo recorrente</DialogTitle>
               <DialogDescription>
@@ -90,7 +90,7 @@ export function RecurringPanel() {
 
       <Dialog open={!!editing} onOpenChange={(open) => { if (!open) setEditing(null) }}>
         {editing && (
-          <DialogContent className="max-h-[90dvh] overflow-y-auto">
+          <DialogContent className="grid-cols-1 max-h-[90dvh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle>Editar recorrente</DialogTitle>
               <DialogDescription className="break-words">{editing.label}</DialogDescription>
@@ -407,7 +407,7 @@ function CreateTemplateForm({
         </select>
       </div>
 
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         <div className="flex flex-col gap-1.5">
           <label htmlFor="tpl-installments" className="text-sm font-medium">
             Parcelas (opcional)

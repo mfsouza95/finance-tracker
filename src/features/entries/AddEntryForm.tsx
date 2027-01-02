@@ -124,7 +124,12 @@ export function AddEntryForm({ month, categories, onDone }: AddEntryFormProps) {
         <label htmlFor="note" className="text-sm font-medium">
           Descrição (opcional)
         </label>
-        <Input id="note" className="h-10" placeholder="Ex.: mercado" {...register('note')} />
+        <Input
+          id="note"
+          className="h-10 focus:border-brand focus-visible:border-brand focus-visible:ring-0 focus-visible:outline-none"
+          placeholder="Ex.: mercado"
+          {...register('note')}
+        />
       </div>
 
       <fieldset>
@@ -140,7 +145,13 @@ export function AddEntryForm({ month, categories, onDone }: AddEntryFormProps) {
           <label htmlFor="paidOn" className="text-sm font-medium">
             Data
           </label>
-          <Input id="paidOn" type="date" className="h-10" aria-invalid={!!errors.paidOn} {...register('paidOn')} />
+          <Input
+            id="paidOn"
+            type="date"
+            className="h-10 focus:border-brand focus-visible:border-brand focus-visible:ring-0 focus-visible:outline-none"
+            aria-invalid={!!errors.paidOn}
+            {...register('paidOn')}
+          />
           {errors.paidOn && (
             <p role="alert" className="text-negative text-xs">
               {errors.paidOn.message}

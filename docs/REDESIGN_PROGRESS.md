@@ -118,3 +118,19 @@ Etapa 06 aprovada pelo proprietário em `feat/ux-ui-redesign`. As decisões fina
 ### Melhoria futura fora do revamp
 
 Reavaliar o contraste entre fundo, cards e controles neutros para facilitar a distinção das superfícies. A paleta aprovada permanece em uso.
+
+## Etapa 07 · Validação final aprovada
+
+Comparação entre `e4c33b2` e `feat/ux-ui-redesign` em `a04911a` com as correções locais. O [relatório de validação](REDESIGN_VALIDATION.md) registra os cenários, a reconciliação em centavos, as evidências e os limites da revisão.
+
+- Typecheck, lint, build, 92 testes de frontend e 263 testes pgTAP aprovados. A versão de referência passou nos 65 testes originais. A instância descartável foi encerrada e os dados fictícios removidos.
+- A matriz de oito resoluções foi executada em Chrome com a navegação aberta e recolhida. Data e Descrição usam foco escarlate de 1 px. O extrato de reservas e os formulários de fundos e recorrentes passaram na repetição dos casos de overflow em 360 px.
+- O Ritmo explicita a inclusão do dia atual. Os cálculos, snapshots e regras de competência foram preservados.
+- Pendência anterior ao redesign. A interface de conclusão de reservas e devolução de saldo na exclusão consulta o mês do calendário. O banco usa o último mês aberto. A divergência está documentada para avaliação separada.
+- O proprietário aprovou a Etapa 07 e autorizou o commit final na branch de redesign.
+
+## Encerramento do redesign
+
+As oito etapas foram concluídas e aprovadas. A auditoria da Etapa 00 orientou o design system, a navegação, o Ritmo, o extrato e Métricas, a Visão do mês e o Planejamento, os ajustes responsivos e a validação final das Etapas 01 a 07.
+
+O [relatório final](REDESIGN_VALIDATION.md) registra os limites de cobertura e as verificações pendentes. A [dívida técnica de reservas](TECHNICAL_DEBT.md) tem acompanhamento independente. Merge na main e deploy dependem de autorização explícita.
