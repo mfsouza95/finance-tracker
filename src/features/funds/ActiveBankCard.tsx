@@ -1,14 +1,13 @@
 import { useState } from 'react'
-import { ChevronLeft, ChevronRight, Trash2 } from 'lucide-react'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 
 import { EmptyState } from '@/components/EmptyState'
 import { Money } from '@/components/Money'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { formatISODateShort, monthLabel } from '@/lib/dates'
-import { EditEntryDialog } from '@/features/entries/EditEntryDialog'
+import { EntryActions } from '@/features/entries/EntryActions'
 import { paymentLabel } from '@/features/entries/entrySchema'
-import { useDeleteEntry } from '@/features/entries/hooks'
 import type { Month } from '@/features/months/hooks'
 
 import {
@@ -23,14 +22,13 @@ import {
 export function ActiveBankCard({ month }: { month: Month }) {
   const { data: banks } = useFunds('bank')
   const { data: balances } = useFundBalances()
-  const deleteEntry = useDeleteEntry()
   const [index, setIndex] = useState(0)
   const isOpen = month.status === 'open'
 
-  const active = (banks ?? []).filter((b) => b.active)
+  const active = (banks ?? []).filter((b) => b.active && !b.completed_at && !b.deleted_at)
   const bank = active[index % Math.max(active.length, 1)]
 
-  const { data: fundEntries } = useFundEntries(bank ? month.id : undefined)
+  const { data: fundEntries, isPending, isError } = useFundEntries(bank ? month.id : undefined)
   const spends = bank
     ? (fundEntries ?? []).filter(
         (e) => e.fund_id === bank.id && e.fund_flow === 'out',
@@ -89,12 +87,14 @@ export function ActiveBankCard({ month }: { month: Month }) {
             </div>
             <div className="flex flex-col items-end gap-1">
               <span className="text-xs text-muted-foreground">
-                Gasto em {label}
+                Saídas em {label}
               </span>
-              <Money cents={spent} size="lg" tone="neutral" />
+              {fundEntries && <Money cents={spent} size="lg" tone="neutral" />}
             </div>
           </div>
 
+          {isPending && <p role="status" className="text-sm">Carregando saídas…</p>}
+          {isError && <p role="alert" className="text-sm">Não foi possível carregar as saídas.</p>}
           {spends.length > 0 && (
             <ul className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto border-t border-border pt-2 pr-1">
               {spends.map((e) => (
@@ -104,26 +104,12 @@ export function ActiveBankCard({ month }: { month: Month }) {
                 >
                   <div className="min-w-0 flex-1 text-muted-foreground">
                     <span className="text-xs">
-                      {formatISODateShort(e.paid_on)} · {paymentLabel(e.payment_method)}
+                      {formatISODateShort(e.paid_on)} · {paymentLabel(e.payment_method)} · Origem não identificada
                     </span>
-                    <span className="block truncate">{e.note ?? bank.name}</span>
+                    <span className="block truncate">{e.note || 'Sem descrição'}</span>
                   </div>
                   <Money cents={e.amount_cents} size="sm" tone="neutral" />
-                  {isOpen && <EditEntryDialog entry={e} />}
-                  {isOpen && (
-                    <Button
-                      variant="ghost"
-                      size="icon-sm"
-                      aria-label="Excluir entrada"
-                      onClick={() => {
-                        if (confirm('Excluir esta entrada?')) {
-                          deleteEntry.mutate(e)
-                        }
-                      }}
-                    >
-                      <Trash2 className="size-3.5" />
-                    </Button>
-                  )}
+                  {isOpen && <EntryActions entry={e} />}
                 </li>
               ))}
             </ul>

@@ -1,10 +1,14 @@
+import { useState } from 'react'
+
+import { Statement } from '@/features/entries/Statement'
+import type { Scope } from '@/features/entries/statementRows'
 import { ActiveBankCard } from '@/features/funds/ActiveBankCard'
 import { BanksPanel } from '@/features/funds/BanksPanel'
 import { PiggySummaryCard } from '@/features/funds/PiggySummaryCard'
 import { RecurringPanel } from '@/features/recurring/RecurringPanel'
 import { OpenMonthPrompt } from '@/features/months/OpenMonthPrompt'
 import { PaceSection } from '@/features/pace/PaceSection'
-import { useMonth } from '@/features/months/hooks'
+import { useMonth, type Month } from '@/features/months/hooks'
 import { useSelectedMonth } from '@/features/months/selectedMonth'
 
 import { BucketPanel } from './BucketPanel'
@@ -30,16 +34,38 @@ export function Dashboard() {
     return <OpenMonthPrompt />
   }
 
+  return <DashboardMonth key={month.id} month={month} />
+}
+
+function DashboardMonth({ month }: { month: Month }) {
+  const [scope, setScope] = useState<Scope>('all')
   return (
     <div className="dash-grid">
-      <PaceSection viewedMonth={month}>
-        {(pace) => (
-          <>
-            <BucketPanel month={month} bucket="essential" title="Essencial" pace={pace('essential')} />
-            <BucketPanel month={month} bucket="fun" title="Lazer" pace={pace('fun')} />
-          </>
-        )}
-      </PaceSection>
+      <div className="dash-main">
+        <PaceSection viewedMonth={month}>
+          {(pace) => (
+            <>
+              <BucketPanel
+                month={month}
+                bucket="essential"
+                title="Essencial"
+                pace={pace('essential')}
+                selected={scope === 'essential'}
+                onToggle={() => setScope(scope === 'essential' ? 'all' : 'essential')}
+              />
+              <BucketPanel
+                month={month}
+                bucket="fun"
+                title="Lazer"
+                pace={pace('fun')}
+                selected={scope === 'fun'}
+                onToggle={() => setScope(scope === 'fun' ? 'all' : 'fun')}
+              />
+            </>
+          )}
+        </PaceSection>
+        <Statement month={month} scope={scope} onScopeChange={setScope} />
+      </div>
       <div className="dash-support">
         <MonthSummary month={month} />
         <RecurringPanel />

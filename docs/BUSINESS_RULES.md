@@ -6,13 +6,14 @@ Este guia descreve o comportamento atual. Para instalar e rodar o app, veja o [R
 
 ## 1. Potes e painéis
 
-Um **pote** é uma parte da renda. Um **painel** é um cartão da tela. O orçamento tem três potes e a Home tem sete cartões, com o Ritmo integrado a Essencial e Lazer. Investimento aparece no Resumo porque é uma meta calculada, sem categorias de consumo próprias.
+Um **pote** é uma parte da renda. Um **painel** é um cartão da tela. O orçamento tem três potes e a Home reúne Essencial, Lazer e o extrato, com cinco cartões de apoio e o Ritmo integrado aos potes. Investimento aparece no Resumo porque é uma meta calculada, sem categorias de consumo próprias.
 
 | Painel | Pergunta que responde | Como interpretar |
 | --- | --- | --- |
 | Resumo | Como está o mês selecionado? | Compara renda, extras, orçamento disponível, gastos e previsão de investimento. Permite ajustar ou fechar o mês. |
+| Lançamentos recentes | O que foi registrado no mês? | Agrupa por data efetiva. Os filtros dos potes alteram apenas a lista. |
 | Ritmo nos potes | Quanto ainda posso gastar hoje e nesta semana? | Usa o mês aberto mais recente e o prazo da fatura. Pode ficar negativo mesmo quando ainda há saldo no mês. |
-| Reserva ativa | Quanto resta para uma ocasião específica? | Mostra o saldo acumulado da reserva e os gastos pagos por ela no mês selecionado. As setas alternam entre reservas ativas. |
+| Reserva ativa | Quanto resta para uma ocasião específica? | Mostra o saldo acumulado da reserva e suas saídas no mês selecionado. As setas alternam entre reservas ativas. |
 | Essencial | Quanto resta para despesas prioritárias? | Soma os lançamentos do pote, como aluguel e mercado. A pessoa decide quais despesas considera essenciais. |
 | Lazer | Quanto resta para despesas discricionárias? | Soma à parcela da renda todos os extras do mês. Exemplos de uso incluem restaurantes e jogos. |
 | Reservas | Quanto já separei para usar depois? | Permite consultar saldos, depositar e ativar ou desativar reservas. A página Reservas reúne também as exclusões pendentes. |
@@ -83,7 +84,10 @@ Se outubro está selecionado e a fatura de novembro já venceu, o aviso identifi
 - Cada compra ocupa uma linha própria. O grupo mostra a soma e a quantidade de lançamentos. Expandir o grupo revela as linhas individuais.
 - A categoria determina o pote. Para lançar sem categoria, escolha **Sem categoria** em Essencial ou Lazer. O limite pertence ao pote inteiro.
 - Depois de receber lançamentos, a categoria mantém seu pote. Arquivá-la remove a opção de novos lançamentos e preserva os valores registrados. Os totais continuam incluindo os gastos históricos.
-- A compra cadastrada por último aparece primeiro e leva seu grupo ao topo, mesmo com data retroativa. Categorias ativas sem gastos ficam por último em ordem alfabética. Editar a nota não muda essa ordem.
+- Na Home e no extrato de Métricas, a data de pagamento mais recente vem primeiro. Empates usam data e hora de cadastro e depois ID, ambos em ordem decrescente. Uma compra registrada hoje com pagamento há três dias aparece no grupo de três dias atrás, mesmo fora do calendário do mês selecionado.
+- Em Métricas, o grupo da categoria com o cadastro mais recente vem primeiro. O exemplo retroativo leva o grupo ao topo. Editar a nota não muda nenhuma das ordens. Categorias arquivadas com gastos continuam visíveis. Categorias ativas sem gastos ficam por último em ordem alfabética.
+- **Todos** inclui saídas de reserva com origem não identificada. O vínculo e o meio de pagamento não distinguem uma compra de um ajuste. A identificação neutra preserva a consulta sem acrescentar valores aos potes, ao Ritmo ou aos totais de Métricas. Depósitos permanecem no pote de origem, mesmo após a remoção do vínculo.
+- O extrato de Métricas permite buscar e filtrar. Os totais por categoria e pagamento continuam referentes ao mês inteiro. Em mês aberto, a gestão de categorias fica junto dos grupos por pote.
 - Em mês aberto, o lápis do lançamento altera a descrição e a forma de pagamento apenas daquele lançamento. A troca redistribui o gasto em Métricas quando ele pertence a um bucket. Não altera o total, o modelo recorrente nem outras parcelas. Deixar o texto vazio remove a descrição. O lápis em **Recorrentes** edita o modelo, com alcance diferente.
 - Todo novo gasto manual exige Pix, Débito ou Crédito. O meio de pagamento classifica o gasto. Ele não determina o pote, o vencimento da fatura nem o número de parcelas.
 

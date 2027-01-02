@@ -40,11 +40,12 @@ describe('groupEntries', () => {
     }))
     const rows = ['c', null, 'b', 'c', 'hidden'].map((category_id, id) => ({ category_id, id }))
     const groups = groupEntries(rows, categories)
-    expect([...groups.keys()]).toEqual(['c', null, 'b', 'a', 'd'])
+    expect([...groups.keys()]).toEqual(['c', null, 'b', 'hidden', 'a', 'd'])
     expect(groups.get('c')?.entries).toEqual([rows[0], rows[3]])
     expect(groups.get(null)).toEqual({ name: 'Sem categoria', entries: [rows[1]] })
+    expect(groups.get('hidden')).toEqual({ name: 'hidden (arquivada)', entries: [rows[4]] })
     expect(groups.get('a')?.entries).toEqual([])
-    expect([...groupEntries(rows.slice(1), categories).keys()]).toEqual([null, 'b', 'c', 'a', 'd'])
+    expect([...groupEntries(rows.slice(1), categories).keys()]).toEqual([null, 'b', 'c', 'hidden', 'a', 'd'])
     expect(groupEntries([], []).size).toBe(0)
   })
 })
@@ -64,6 +65,8 @@ describe('refreshEntry', () => {
     const client = new QueryClient()
     const keys = [
       month, bank, balances, counts, history,
+      [...month, 'newest', 'payment', 'statement'], [...bank, 'payment', 'statement'],
+      [...history, 'complete'], [...counts, 'complete'],
       ['entries', 'older'], ['fund_entries', 'older'], ['fund_history', 'other'],
     ]
     for (const key of keys) client.setQueryData(key, [])
@@ -72,7 +75,10 @@ describe('refreshEntry', () => {
       fund_id: flow ? 'bank' : null,
       fund_flow: flow,
     })
-    expect(keys.filter((key) => client.getQueryState(key)?.isInvalidated)).toEqual(expected)
+    const invalidated = keys.filter((key) => client.getQueryState(key)?.isInvalidated)
+    expect(invalidated).toEqual(keys.filter((key) =>
+      expected.some((prefix) => prefix.every((part, index) => key[index] === part)),
+    ))
     client.clear()
   })
 })

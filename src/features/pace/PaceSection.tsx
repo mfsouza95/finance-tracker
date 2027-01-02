@@ -78,7 +78,7 @@ export function PaceSection({ viewedMonth, children }: PaceSectionProps) {
   }
 
   return (
-    <section aria-label="Orçamento e ritmo" className="dash-main">
+    <section aria-label="Orçamento e ritmo" className="grid min-w-0 gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         {failed.length > 0 || offline ? (
           <>

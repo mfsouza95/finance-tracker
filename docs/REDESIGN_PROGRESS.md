@@ -50,7 +50,7 @@ Entrega validada e aprovada pelo proprietário. Commit local `42cf129` em `feat/
 
 ## Etapa 03 · Potes e Ritmo integrado
 
-Etapa 03 validada e aprovada funcionalmente pelo proprietário. A composição permanece transitória até a conclusão da Etapa 05. A revisão e os refinamentos de layout ficam para a Etapa 06.
+Etapa 03 validada e aprovada funcionalmente pelo proprietário. Commit local `c3bd36a` em `feat/ux-ui-redesign`. A composição permanece transitória até a conclusão da Etapa 05. A revisão e os refinamentos de layout ficam para a Etapa 06.
 
 - [x] `Dashboard`, `BucketPanel` e `BucketCard` apresentam saldo, gasto, orçamento, percentual de consumo e Ritmo diário e semanal por pote. O texto admite consumo superior a 100% e a barra para em 100%. Com orçamento zero, **Sem orçamento** substitui o percentual.
 - [x] `PaceSection` substitui `PaceCard` e mantém uma consulta por mês e dia, um controle de recálculo e o total expansível. Os dois cards identificam o último mês aberto quando ele difere da seleção. **Ver mês do ritmo** seleciona esse mês. Sem mês aberto, a seção indica indisponibilidade.
@@ -59,3 +59,17 @@ Etapa 03 validada e aprovada funcionalmente pelo proprietário. A composição p
 - [x] Atualizar `AGENTS.md`, README, regras de negócio e roteiro manual. O escopo é TSX, CSS e Markdown.
 - [x] `pnpm typecheck`, `pnpm lint`, `pnpm test` e `pnpm build` passaram. A suíte passou de 65 para 69 testes em sete arquivos. Os quatro casos de `PaceSection.test.tsx` verificam os seis valores salvos, a diferença entre meses, depósitos, baselines, atrasos, fallback, ausência de mês aberto, orçamento zero e excesso de consumo. Os testes de `loadPeriod` cobrem a leitura sem gravação e concorrência entre abas.
 - [ ] Conferir em navegador a composição, valores longos, rolagem, foco, recálculo, retry e persistência após recarregar. A renderização foi testada com cache fictício em memória. A prévia local nas etapas anteriores excedeu o tempo de conexão do navegador integrado. Não foi feita validação interativa com Supabase nesta etapa.
+
+## Etapa 04 · Extrato e Métricas
+
+Etapa 04 validada e aprovada pelo proprietário. A composição visual segue transitória até a Etapa 05, com refinamentos previstos para a Etapa 06.
+
+- [x] A Home reúne os lançamentos do mês selecionado por data efetiva decrescente. O desempate usa `created_at` com precisão de microssegundos e depois `id`, ambos decrescentes. O extrato deriva uma nova lista e conserva a ordem de cadastro para os grupos analíticos.
+- [x] Os cards e os botões Todos, Essencial e Lazer compartilham a seleção. Repetir o clique no card volta a Todos. A troca de mês reinicia o filtro. **Ver todos em Métricas** abre `/metricas` com o mês compartilhado e o pote selecionado.
+- [x] As saídas de reserva aparecem apenas em Todos com **Origem não identificada**, nome da reserva ou identificação de vínculo ausente. A opção aprovada preserva movimentos administrativos na consulta neutra. Nota, pagamento e estado do fundo não determinam a origem. O contrato explícito de origem permanece no backlog.
+- [x] Depósitos permanecem no pote de origem, inclusive sem vínculo. As saídas de reserva e os extras ficam fora da base dos gastos. Totais de pagamentos, saldos e Ritmo continuam usando as consultas dos potes.
+- [x] Métricas oferece busca por descrição ou categoria, filtros de pote, categoria, pagamento e data, além de grupos expansíveis com soma e quantidade. Os totais representam o mês inteiro. Grupos arquivados com histórico permanecem visíveis. A gestão de categorias por pote foi transferida para Métricas em mês aberto.
+- [x] Manter edição de descrição e pagamento e exclusão confirmada nos lançamentos elegíveis. Saídas de reservas ativas têm os controles existentes em mês aberto. As demais saídas e os meses fechados permitem consulta. Reservas ganhou acesso ao histórico das reservas existentes.
+- [x] Versionar as chaves das consultas ampliadas, mantendo prefixos de invalidação. As consultas paginam por intervalos estáveis e contagem exata para evitar truncamento pelo limite do PostgREST. Atualizar o guia, README, regras e roteiro de testes.
+- [x] `pnpm typecheck`, `pnpm lint`, `pnpm test` e `pnpm build` passaram. A suíte passou de 69 para 75 testes em nove arquivos. Os novos testes cobrem ordenação, filtros, depósitos, saídas, paginação, grupos arquivados e estados de mês. `supabase db reset --local` e `supabase test db --local` passaram na instância descartável `qa-0yneyn3e`, porta 56322, com 263 testes em 20 arquivos. A instância e o diretório temporário foram removidos.
+- [x] Validação do proprietário recebida.

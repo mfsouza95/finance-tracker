@@ -32,9 +32,9 @@ pnpm exec supabase migration new <name>
 
 ## Dashboard and data flow
 
-- Keep Essencial and Lazer together with the shared Ritmo controls and expandable total. Keep category management and entry lists in each bucket until their new destinations are ready. The support region holds Resumo, Recorrentes, Reserva ativa, Reservas and Cofrinhos. See `Dashboard.tsx` and `.dash-grid`.
-- Save manual entries with Pix, Débito or Crédito. Edit notes and payment methods for individual entries in open months without changing their templates. Order by `created_at` descending with `id` as a tie-breaker. Group in query order, including Sem categoria. Empty active categories follow alphabetically.
-- Metrics uses the selected month's bucket entries, including deposits and excluding bank spends. Group by `payment_method` and put nulls in Não informado. The total must equal the dashboard's spent total. The metrics picker lists recorded months, open and closed. Its arrows skip gaps. The main dashboard can navigate to uncreated months.
+- Keep Essencial and Lazer together with the shared Ritmo controls and expandable total. Show the selected month’s statement below the cards. Keep category management and analytics in Metrics. The support region holds Resumo, Recorrentes, Reserva ativa, Reservas and Cofrinhos. See `Dashboard.tsx` and `.dash-grid`.
+- Save manual entries with Pix, Débito or Crédito. Edit notes and payment methods for individual entries in open months without changing their templates. Order statement rows by `paid_on DESC, created_at DESC, id DESC` and group by payment date. Show indeterminate reserve outflows only under Todos, separately from bucket totals. In Metrics, group by category in registration order (`created_at DESC, id DESC`), including Sem categoria and archived categories with entries. Empty active categories follow alphabetically.
+- Metrics payment totals use the selected month's bucket entries, including deposits and excluding bank spends. Group by `payment_method` and put nulls in Não informado. The total must equal the dashboard's spent total. The metrics picker lists recorded months, open and closed. Its arrows skip gaps. The main dashboard can navigate to uncreated months.
 - Reuse `useEntries` and target cache invalidation to affected months and ledgers. See `refreshEntry.ts`. Template edits can affect several open months. Avoid effects that depend on a whole mutation result. Ritmo loads one shared query per month and day, with bounded retries and an explicit retry action.
 
 ## Domain rules (do not break)

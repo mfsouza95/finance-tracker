@@ -4,11 +4,12 @@ import type { Tables } from '@/lib/database.types'
 import { supabase } from '@/lib/supabase'
 
 import { refreshEntry } from './refreshEntry'
+import { readEntries } from './readEntries'
 import { paymentSchema, type PaymentMethod, type entryChanges } from './entrySchema'
 
 type Entry = Pick<Tables<'entries'>,
   | 'id' | 'month_id' | 'category_id' | 'bucket' | 'amount_cents' | 'paid_on'
-  | 'note' | 'fund_id' | 'fund_flow' | 'installment_index'
+  | 'note' | 'fund_id' | 'fund_flow' | 'installment_index' | 'created_at' | 'recurring_template_id'
 >
 export type BucketEntry = Entry & {
   payment_method: PaymentMethod | null
@@ -16,22 +17,25 @@ export type BucketEntry = Entry & {
   recurring_templates: Pick<Tables<'recurring_templates'>, 'installments_total'> | null
 }
 
-// Bucket entries only: the .not(bucket, is, null) filter drops fund 'out'
-// spends (they're shown via useFundEntries in the active-bank card) and
-// carries no category requirement — categories are organizational.
+// Keep the accounting list in registration order. The statement derives
+// payment-date order separately and includes fund outflows only for display.
 export function useEntries(monthId: string | undefined) {
   return useQuery({
     enabled: monthId !== undefined,
-    queryKey: ['entries', monthId, 'newest', 'payment'],
-    queryFn: async () => {
-      const { data, error } = await supabase
+    queryKey: ['entries', monthId, 'newest', 'payment', 'statement'],
+    queryFn: async ({ signal }) => {
+      const data = await readEntries((from, to) => supabase
         .from('entries')
-        .select('id, month_id, category_id, bucket, amount_cents, paid_on, payment_method, note, fund_id, fund_flow, installment_index, recurring_templates(installments_total)')
+        .select(
+          'id, month_id, category_id, bucket, amount_cents, paid_on, created_at, payment_method, note, fund_id, fund_flow, recurring_template_id, installment_index, recurring_templates(installments_total)',
+          { count: 'exact' },
+        )
         .eq('month_id', monthId!)
         .not('bucket', 'is', null)
         .order('created_at', { ascending: false })
         .order('id', { ascending: false })
-      if (error) throw error
+        .range(from, to)
+        .abortSignal(signal))
       return data as BucketEntry[]
     },
   })

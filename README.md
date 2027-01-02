@@ -16,9 +16,9 @@ Consulte as [regras de negócio](docs/BUSINESS_RULES.md) para entender cada pain
 
 | Tela | O que você encontra |
 | --- | --- |
-| Mês (`/`) | Essencial e Lazer mostram o saldo e o Ritmo diário e semanal. Expanda **Ritmo total** para consultar os valores combinados. A região de apoio reúne Resumo, Recorrentes, Reserva ativa, Reservas e Cofrinhos. Expanda uma categoria para ver os lançamentos mais recentes e editar a descrição e a forma de pagamento de cada um. |
-| Métricas (`/metricas`) | Total gasto e divisão por pagamento. O seletor mostra os meses já cadastrados, abertos e fechados. Lançamentos sem método aparecem em **Não informado**. |
-| Reservas (`/reservas`) | Depósitos, ativação, conclusão e recuperação de reservas com exclusão pendente. |
+| Mês (`/`) | Essencial e Lazer mostram o saldo e o Ritmo diário e semanal. Expanda **Ritmo total** para consultar os valores combinados. A região de apoio reúne Resumo, Recorrentes, Reserva ativa, Reservas e Cofrinhos. Selecione um pote para filtrar o extrato por data de pagamento. Expanda o lançamento para consultar os detalhes e as ações disponíveis. |
+| Métricas (`/metricas`) | Extrato completo com busca e filtros, grupos por categoria e totais por pagamento. Em mês aberto, use **Gerenciar categorias** no pote correspondente para criar, arquivar ou restaurar categorias. O seletor mostra os meses já cadastrados, abertos e fechados. Lançamentos sem método aparecem em **Não informado**. |
+| Reservas (`/reservas`) | Extratos, depósitos, ativação, conclusão e recuperação de reservas com exclusão pendente. |
 | Cofrinhos (`/cofrinhos`) | Valores separados para objetivos de compra e progresso de cada meta. |
 | Histórico (`/historico`) | Resumos dos meses fechados e movimentações das reservas concluídas. |
 

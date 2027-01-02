@@ -1,7 +1,6 @@
-import { ChevronRight, Trash2 } from 'lucide-react'
+import { ChevronRight } from 'lucide-react'
 
 import { Money } from '@/components/Money'
-import { Button } from '@/components/ui/button'
 import {
   Collapsible,
   CollapsibleContent,
@@ -9,9 +8,9 @@ import {
 } from '@/components/ui/collapsible'
 import { formatISODate } from '@/lib/dates'
 
-import { EditEntryDialog } from './EditEntryDialog'
+import { EntryActions } from './EntryActions'
 import { paymentLabel } from './entrySchema'
-import { useDeleteEntry, type BucketEntry } from './hooks'
+import type { BucketEntry } from './hooks'
 
 interface CategoryGroupProps {
   name: string
@@ -48,7 +47,6 @@ export function CategoryGroup({
 }
 
 function EntryList({ entries, editable }: Omit<CategoryGroupProps, 'name'>) {
-  const deleteEntry = useDeleteEntry()
   return (
     <ul className="border-border mt-1 sm:ml-6 flex flex-col divide-y border-l pl-2">
       {entries.map((e) => (
@@ -67,21 +65,7 @@ function EntryList({ entries, editable }: Omit<CategoryGroupProps, 'name'>) {
             <span className="block truncate" title={e.note ?? undefined}>{e.note ?? '—'}</span>
           </div>
           <Money cents={e.amount_cents} size="sm" tone="neutral" />
-          {editable && <EditEntryDialog entry={e} />}
-          {editable && (
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label="Excluir entrada"
-              onClick={() => {
-                if (confirm('Excluir esta entrada?')) {
-                  deleteEntry.mutate(e)
-                }
-              }}
-            >
-              <Trash2 className="size-3.5" />
-            </Button>
-          )}
+          {editable && <EntryActions entry={e} />}
         </li>
       ))}
       {entries.length === 0 && (

@@ -62,12 +62,13 @@ export function BanksPanel() {
       ) : (
         <ul className="flex min-h-0 flex-1 flex-col divide-y divide-border overflow-y-auto pr-1">
           {live.map((b) => (
-            <BankRow
-              key={b.id}
-              fund={b}
-              balance={balances?.[b.id] ?? 0}
-              hasSpends={(spendCounts?.[b.id] ?? 0) > 0}
-            />
+            <li key={b.id}>
+              <BankRow
+                fund={b}
+                balance={balances?.[b.id] ?? 0}
+                hasSpends={(spendCounts?.[b.id] ?? 0) > 0}
+              />
+            </li>
           ))}
         </ul>
       )}
@@ -87,7 +88,7 @@ export function BankRow({
   const update = useUpdateFund()
 
   return (
-    <li className="flex items-center gap-2 py-2">
+    <div className="flex flex-wrap items-center gap-2 py-2">
       <button
         type="button"
         role="switch"
@@ -111,7 +112,7 @@ export function BankRow({
       <DepositDialog fund={fund} />
       <CompleteFundDialog fund={fund} balance={balance} />
       <DeleteFundDialog fund={fund} balance={balance} hasSpends={hasSpends} />
-    </li>
+    </div>
   )
 }
 

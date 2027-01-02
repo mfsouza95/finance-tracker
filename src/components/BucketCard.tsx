@@ -13,9 +13,8 @@ export interface BucketCardProps {
   budgetCents: number
   spentCents: number
   pace: ReactNode
-  action?: ReactNode
-  /** Categories/entries — rendered inside the same card, below the stats. */
-  children?: ReactNode
+  selected?: boolean
+  onToggle?: () => void
   className?: string
 }
 
@@ -25,8 +24,8 @@ export function BucketCard({
   budgetCents,
   spentCents,
   pace,
-  action,
-  children,
+  selected,
+  onToggle,
   className,
 }: BucketCardProps) {
   const rest = bucketRest(budgetCents, spentCents)
@@ -37,13 +36,24 @@ export function BucketCard({
     <section
       data-bucket={bucket}
       className={cn(
-        'flex flex-col rounded-lg border border-border bg-card p-4',
+        'relative flex flex-col rounded-lg border border-border bg-card p-4',
+        selected && (bucket === 'essential' ? 'border-essential ring-1 ring-essential' : 'border-fun ring-1 ring-fun'),
         className,
       )}
     >
+      {onToggle && (
+        <button
+          type="button"
+          className="absolute inset-0 cursor-pointer rounded-lg hover:bg-foreground/5"
+          aria-pressed={selected}
+          aria-label={`Filtrar lançamentos por ${title}`}
+          onClick={onToggle}
+        />
+      )}
       <header className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="text-sm font-semibold">
           <Badge variant={bucket}>{title}</Badge>
+          {selected && <span className="ml-2 text-xs">Selecionado</span>}
         </h2>
         <Money cents={rest} size="xl" sign="sign" className="pod-metric whitespace-nowrap" />
       </header>
@@ -73,13 +83,6 @@ export function BucketCard({
       </dl>
 
       <div className="mt-4 border-t pt-3">{pace}</div>
-      {action && <div className="mt-4">{action}</div>}
-
-      {children && (
-        <div className="mt-3 max-h-[45dvh] overflow-y-auto border-t border-border pt-1">
-          {children}
-        </div>
-      )}
     </section>
   )
 }

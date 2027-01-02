@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import type { Tables } from '@/lib/database.types'
 import { supabase } from '@/lib/supabase'
+import { readEntries } from '@/features/entries/readEntries'
 
 export type Fund = Tables<'funds'>
 export type FundKind = Fund['kind']
@@ -39,22 +40,21 @@ export function useFundBalances() {
   })
 }
 
-/** Bank spends for a month. */
+/** Outflows include administrative movements and rows whose fund was removed. */
 export function useFundEntries(monthId: string | undefined) {
   return useQuery({
     enabled: monthId !== undefined,
-    queryKey: ['fund_entries', monthId, 'payment'],
-    queryFn: async () => {
-      const { data, error } = await supabase
+    queryKey: ['fund_entries', monthId, 'payment', 'statement'],
+    queryFn: ({ signal }) => readEntries((from, to) => supabase
         .from('entries')
-        .select('id, month_id, fund_id, fund_flow, amount_cents, paid_on, note, payment_method')
+        .select('id, month_id, fund_id, fund_flow, amount_cents, paid_on, created_at, note, payment_method', { count: 'exact' })
         .eq('month_id', monthId!)
         .eq('fund_flow', 'out')
-        .not('fund_id', 'is', null)
-        .order('paid_on')
-      if (error) throw error
-      return data
-    },
+        .order('paid_on', { ascending: false })
+        .order('created_at', { ascending: false })
+        .order('id', { ascending: false })
+        .range(from, to)
+        .abortSignal(signal)),
   })
 }
 
@@ -136,16 +136,16 @@ export function useDepositToFund() {
 export function useFundHistory(fundId: string | undefined) {
   return useQuery({
     enabled: fundId !== undefined,
-    queryKey: ['fund_history', fundId],
-    queryFn: async () => {
-      const { data, error } = await supabase
+    queryKey: ['fund_history', fundId, 'complete'],
+    queryFn: ({ signal }) => readEntries((from, to) => supabase
         .from('entries')
-        .select('id, paid_on, note, fund_flow, amount_cents')
+        .select('id, paid_on, note, fund_flow, amount_cents', { count: 'exact' })
         .eq('fund_id', fundId!)
         .order('paid_on', { ascending: false })
-      if (error) throw error
-      return data
-    },
+        .order('created_at', { ascending: false })
+        .order('id', { ascending: false })
+        .range(from, to)
+        .abortSignal(signal)),
   })
 }
 
@@ -163,6 +163,7 @@ export function useCompleteFund() {
       qc.invalidateQueries({ queryKey: ['funds'] })
       qc.invalidateQueries({ queryKey: ['fund_balances'] })
       qc.invalidateQueries({ queryKey: ['fund_entries'] })
+      qc.invalidateQueries({ queryKey: ['fund_spend_counts'] })
       qc.invalidateQueries({ queryKey: ['fund_history'] })
       qc.invalidateQueries({ queryKey: ['entries'] })
       qc.invalidateQueries({ queryKey: ['extras'] })
@@ -175,14 +176,15 @@ export function useCompleteFund() {
  * real, banks with spends are only flagged until the month closes. */
 export function useFundSpendCounts() {
   return useQuery({
-    queryKey: ['fund_spend_counts'],
+    queryKey: ['fund_spend_counts', 'complete'],
     queryFn: async () => {
-      const { data, error } = await supabase
+      const data = await readEntries((from, to) => supabase
         .from('entries')
-        .select('fund_id')
+        .select('fund_id', { count: 'exact' })
         .eq('fund_flow', 'out')
         .not('fund_id', 'is', null)
-      if (error) throw error
+        .order('id')
+        .range(from, to))
       const counts: Record<string, number> = {}
       for (const e of data) {
         counts[e.fund_id!] = (counts[e.fund_id!] ?? 0) + 1

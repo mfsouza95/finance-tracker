@@ -62,7 +62,7 @@ export function CategoryManager({ bucket, categories }: CategoryManagerProps) {
           Gerenciar categorias
         </Button>
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent className="max-h-[95dvh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>
             Categorias — {bucket === 'essential' ? 'Essencial' : 'Lazer'}

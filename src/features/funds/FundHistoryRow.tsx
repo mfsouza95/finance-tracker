@@ -24,7 +24,7 @@ export function FundHistoryRow({
   badge?: ReactNode
   action?: ReactNode
 }) {
-  const { data: history } = useFundHistory(fund.id)
+  const { data: history, isPending, isError } = useFundHistory(fund.id)
 
   return (
     <Collapsible>
@@ -35,7 +35,7 @@ export function FundHistoryRow({
             {fund.name}
           </span>
           <span className="text-muted-foreground text-xs tabular-nums">
-            {history?.length ?? 0}
+            {history?.length ?? '—'}
           </span>
           {badge}
         </CollapsibleTrigger>
@@ -51,7 +51,7 @@ export function FundHistoryRow({
               <span className="text-muted-foreground shrink-0 text-xs tabular-nums">
                 {formatISODate(e.paid_on)}
               </span>
-              <span className="flex-1 truncate">{e.note ?? '—'}</span>
+              <span className="min-w-0 flex-1 break-words">{e.note || 'Sem descrição'}</span>
               <Money
                 cents={e.fund_flow === 'in' ? e.amount_cents : -e.amount_cents}
                 size="sm"
@@ -60,7 +60,9 @@ export function FundHistoryRow({
               />
             </li>
           ))}
-          {(history ?? []).length === 0 && (
+          {isPending && <li role="status">Carregando extrato…</li>}
+          {isError && <li role="alert">Não foi possível carregar o extrato.</li>}
+          {history?.length === 0 && (
             <li className="text-muted-foreground py-1.5 text-xs">
               Nenhuma entrada
             </li>

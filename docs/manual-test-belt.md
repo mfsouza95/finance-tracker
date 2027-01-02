@@ -21,7 +21,7 @@ Use [local setup](../README.md#desenvolvimento-local) with disposable test data.
 
 ## 3. Categories
 
-- [ ] "Gerenciar categorias" → add a category to Essencial (e.g. Mercado) and one to Lazer (e.g. Streaming)
+- [ ] Métricas → "Gerenciar categorias" → add a category to Essencial (e.g. Mercado) and one to Lazer (e.g. Streaming)
 - [ ] Same name twice in the same bucket → "Já existe uma categoria com esse nome"
 - [ ] Same name in the OTHER bucket → allowed
 - [ ] Archive a category → struck through in manager, gone from the entry form's select
@@ -32,14 +32,19 @@ Use [local setup](../README.md#desenvolvimento-local) with disposable test data.
 - [ ] "Lançar gasto" opens the sheet; missing pote, invalid amount or missing payment method shows a validation message
 - [ ] Amount formats work: `25,90`, `25.90`, `1.250`, `1.250,00`
 - [ ] Date outside the viewed month → accepted (months are labelled buckets; any date can be recorded into them)
-- [ ] Entry appears under its category; count and sum update; bucket card Gasto/Restante update; summary Restante drops
+- [ ] Entry appears by payment date on Home and under its category in Métricas; count and sum update; bucket card Gasto/Restante update; summary Restante drops
 - [ ] Overspend a bucket → Restante goes negative, progress bar red
-- [ ] Expand a category → each entry listed; delete one → totals update
-- [ ] Log a backdated purchase. Its category and the purchase within it move to the top. Editing the note preserves that order.
+- [ ] In Métricas, expand a category → each entry listed; delete one → totals update
+- [ ] Log a backdated purchase. Its date group on Home follows paid_on. Its category and the purchase within it move to the top in Métricas. Editing the note preserves both orders.
 - [ ] Select Sem categoria in either bucket. Empty active categories stay at the bottom.
 - [ ] Date defaults to today clamped to the selected month.
 
+- [ ] Toggle each bucket card with click, Enter and Space. Check the matching filter, second click back to Todos and reset on month change. Follow Ver todos em Métricas and check the month and bucket.
+- [ ] Check a reserve outflow with payment, a completion adjustment and an outflow after fund removal. All appear only in Todos with neutral origin labels. Deposits remain in the source bucket.
+
 ## 4b. Métricas
+
+- [ ] Search by description and archived category. Combine bucket, category, date and payment filters. Totals for the entire month stay fixed. Clear filters and verify the full list.
 
 - [ ] Create two months with a gap. The dropdown lists open and closed months newest first. Arrows skip the gap.
 - [ ] Add one expense each via Pix, Débito and Crédito. Their totals plus Não informado match the Resumo spending total.

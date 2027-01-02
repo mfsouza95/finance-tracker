@@ -32,10 +32,10 @@ function render(selected: Month, target: Month | null, recalculated = false) {
   client.setQueryData(['categories'], [])
   client.setQueryData(['extras', latest.id], [])
   client.setQueryData(['extras', older.id], [{ amount_cents: 2_000 }])
-  client.setQueryData(['entries', older.id, 'newest', 'payment'], [
+  client.setQueryData(['entries', older.id, 'newest', 'payment', 'statement'], [
     { bucket: 'essential', amount_cents: 60_000, paid_on: today, category_id: null },
   ])
-  client.setQueryData(['entries', latest.id, 'newest', 'payment'], [
+  client.setQueryData(['entries', latest.id, 'newest', 'payment', 'statement'], [
     { bucket: 'essential', amount_cents: 4_000, paid_on: today, category_id: null },
     { bucket: 'fun', amount_cents: 2_000, paid_on: monday, category_id: null },
     { bucket: 'fun', amount_cents: 5_000, paid_on: today, fund_flow: 'in', category_id: null },
@@ -100,8 +100,7 @@ it('uses the saved baseline and counts deposits only in monthly spending', () =>
   expect(fun).toContain(formatCents(7_000))
   expect(total).toContain(formatCents(12_000))
   expect(total).toContain(formatCents(22_000))
-  expect(html).toContain('Gerenciar categorias')
-  expect(html).toContain('Sem categoria')
+  expect(html).not.toContain('Gerenciar categorias')
 })
 
 it('labels overdue and calendar-end pace without changing saved figures', () => {
