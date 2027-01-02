@@ -30,13 +30,15 @@ it('counts only eligible templates in the calendar month and retains management 
     client.setQueryData(['recurring_templates'], [
       base, plan, { ...base, active: false }, { ...base, category_id: 'old' },
       { ...plan, first_month: 12 }, { ...plan, first_month: 9 },
+      { ...base, active: false, lastChargeClosed: true },
     ].map((item, id) => ({ ...item, id, label: String(id) })))
     const html = render(<RecurringPanel />, client)
     expect(html).toContain('novembro de 2026')
     expect(html).toContain(formatCents(10000))
     expect(html).toContain('2/2')
     expect(html).toContain('Futura')
-    expect(html).toContain('Encerrada')
+    expect(html).not.toContain('Encerrada')
+    expect(html.match(/Reativar/g)).toHaveLength(1)
     expect(html).toContain('Reativar')
     expect(html).toContain('Arquivada')
   } finally {

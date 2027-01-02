@@ -95,6 +95,8 @@ Cada recebimento tem valor, data e nota opcional. O valor entra integralmente em
 
 ## 5. Recorrentes e parcelas
 
+A lista de **Recorrentes** exibe a compra parcelada até o mês da última parcela, inclusive. No mês seguinte, o plano sai da lista. Uma assinatura sem prazo permanece visível enquanto ativa. Após o cancelamento, ela sai da lista quando o mês da última cobrança vinculada estiver fechado. A competência mais recente é determinada pelo ano e mês do orçamento, independentemente da data de pagamento. Reabrir esse mês devolve a assinatura à lista. Sem cobranças vinculadas, a assinatura cancelada continua disponível para reativação. A ocultação preserva os modelos e os lançamentos históricos.
+
 O **Comprometimento mensal ativo** soma os modelos aplicáveis ao mês do calendário por pote, independentemente do mês selecionado. Inclui assinaturas ativas sem categoria e exclui modelos inativos, categorias arquivadas e parcelas futuras ou vencidas. Em março, uma compra de quatro parcelas iniciada em janeiro está na posição 3/4. Apagar a entrada de março mantém o compromisso do modelo ativo. O indicador serve ao planejamento e evita descontar a mesma cobrança duas vezes.
 
 Ao criar um mês, o tracker gera uma entrada por modelo ativo aplicável. Se o dia escolhido não existir, usa o último dia do mês. Uma cobrança no dia 31 cai em 28 ou 29 de fevereiro. Modelos com categoria arquivada ficam de fora.

@@ -37,7 +37,7 @@ export function BucketCard({
       data-bucket={bucket}
       className={cn(
         'relative flex flex-col rounded-lg border border-border bg-card p-4 @min-[900px]/shell:p-5',
-        selected && 'ring-1 ring-[var(--bucket-accent)]',
+        selected && 'ring-1 ring-(--bucket-accent)',
         className,
       )}
     >
@@ -57,7 +57,7 @@ export function BucketCard({
         </h2>
         <div className="min-w-0 text-right">
           <p className="text-xs text-muted-foreground">Saldo disponível</p>
-          <Money cents={rest} tone="balance" size="xl" sign="sign" className="pod-metric break-words" />
+          <Money cents={rest} tone="balance" size="xl" sign="sign" className="pod-metric wrap-break-word" />
         </div>
       </header>
 

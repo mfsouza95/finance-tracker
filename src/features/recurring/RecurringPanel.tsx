@@ -45,17 +45,15 @@ export function RecurringPanel() {
   const current = currentYearMonth()
   const totals = { essential: 0, fun: 0 }
   const archived = new Set(categories?.filter((c) => c.archived).map((c) => c.id))
-  const rows = (templates ?? []).map((t) => {
+  const rows = (templates ?? []).flatMap((t) => {
     const index = installmentIndexAt(t, current.year, current.month)
     const expired = t.first_year !== null && t.first_month !== null && t.installments_total !== null &&
       current.year * 12 + current.month >= t.first_year * 12 + t.first_month + t.installments_total
+    if (expired || (!t.active && index === null && t.lastChargeClosed)) return []
     const blocked = !!t.category_id && archived.has(t.category_id)
-    if (t.active && t.bucket && !blocked && !expired && index !== 0) totals[t.bucket] += t.amount_cents
-    const progress = index === null ? null
-      : expired ? 'Encerrada'
-      : index === 0 ? 'Futura'
-      : `${index}/${t.installments_total}`
-    return { t, progress, blocked }
+    if (t.active && t.bucket && !blocked && index !== 0) totals[t.bucket] += t.amount_cents
+    const progress = index === null ? null : index === 0 ? 'Futura' : `${index}/${t.installments_total}`
+    return [{ t, progress, blocked }]
   })
 
   return (
@@ -112,7 +110,7 @@ export function RecurringPanel() {
       </div>
       {isLoading ? (
         <p className="text-muted-foreground text-sm">Carregando…</p>
-      ) : !templates?.length ? (
+      ) : !rows.length ? (
         <EmptyState
           title="Sem recorrentes"
           description="Assinaturas e parcelas geram entradas automaticamente ao abrir o mês."

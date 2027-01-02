@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { z } from 'zod/mini'
 
 import { paymentSchema } from '@/features/entries/entrySchema'
+import { readEntries } from '@/features/entries/readEntries'
 import type { Tables } from '@/lib/database.types'
 import { supabase } from '@/lib/supabase'
 
@@ -31,6 +32,7 @@ export function useEditTemplate() {
   })
 }
 export type TemplateWithCategory = RecurringTemplate & {
+  lastChargeClosed?: boolean
   categories: Pick<Tables<'categories'>, 'name' | 'bucket'> | null
 }
 
@@ -59,7 +61,25 @@ export function useRecurringTemplates() {
         .order('active', { ascending: false })
         .order('label')
       if (error) throw error
-      return data as TemplateWithCategory[]
+      const templates = data as TemplateWithCategory[]
+      const cancelled = templates.filter(t => !t.active && t.installments_total === null)
+      if (!cancelled.length) return templates
+
+      const charges = await readEntries((from, to) => supabase
+        .from('entries')
+        .select('recurring_template_id, months!inner(year, month, status)', { count: 'exact' })
+        .in('recurring_template_id', cancelled.map(t => t.id))
+        .order('id')
+        .range(from, to))
+      const latest = new Map<string, { period: number; closed: boolean }>()
+      for (const { recurring_template_id: id, months } of charges) {
+        if (!id || !months) continue
+        const period = months.year * 12 + months.month
+        if (period > (latest.get(id)?.period ?? 0)) {
+          latest.set(id, { period, closed: months.status === 'closed' })
+        }
+      }
+      return templates.map(t => ({ ...t, lastChargeClosed: latest.get(t.id)?.closed }))
     },
   })
 }

@@ -84,7 +84,9 @@ export function useAddEntry() {
 export function useDeleteEntry() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: async (entry: Pick<Entry, 'id' | 'month_id' | 'fund_id' | 'fund_flow'>) => {
+    mutationFn: async (entry: Pick<Entry, 'id' | 'month_id' | 'fund_id' | 'fund_flow'> & {
+      recurring_template_id?: string | null
+    }) => {
       const { error } = await supabase
         .from('entries')
         .delete()
@@ -92,7 +94,10 @@ export function useDeleteEntry() {
       if (error) throw error
       return entry
     },
-    onSuccess: (entry) => refreshEntry(qc, entry),
+    onSuccess: (entry) => {
+      refreshEntry(qc, entry)
+      if (entry.recurring_template_id) void qc.invalidateQueries({ queryKey: ['recurring_templates'] })
+    },
   })
 }
 
