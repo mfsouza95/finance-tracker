@@ -6,19 +6,17 @@ Este guia descreve o comportamento atual. Para instalar e rodar o app, veja o [R
 
 ## 1. Potes e painéis
 
-Um **pote** é uma parte da renda. Um **painel** é um cartão da tela. O orçamento tem três potes e a Home reúne Essencial, Lazer e o extrato, com cinco cartões de apoio e o Ritmo integrado aos potes. Investimento aparece no Resumo porque é uma meta calculada, sem categorias de consumo próprias.
+Um **pote** é uma parte da renda. Um **painel** é um cartão da tela. O orçamento tem três potes e a Home reúne Essencial, Lazer e o extrato, com três cartões de apoio e o Ritmo integrado aos potes. Visão do mês destaca a previsão e sua diferença para a meta inicial. Após o fechamento, destaca o valor confirmado e mantém a comparação da previsão com a meta.
 
 | Painel | Pergunta que responde | Como interpretar |
 | --- | --- | --- |
 | Resumo | Como está o mês selecionado? | Compara renda, extras, orçamento disponível, gastos e previsão de investimento. Permite ajustar ou fechar o mês. |
 | Lançamentos recentes | O que foi registrado no mês? | Agrupa por data efetiva. Os filtros dos potes alteram apenas a lista. |
 | Ritmo nos potes | Quanto ainda posso gastar hoje e nesta semana? | Usa o mês aberto mais recente e o prazo da fatura. Pode ficar negativo mesmo quando ainda há saldo no mês. |
-| Reserva ativa | Quanto resta para uma ocasião específica? | Mostra o saldo acumulado da reserva e suas saídas no mês selecionado. As setas alternam entre reservas ativas. |
 | Essencial | Quanto resta para despesas prioritárias? | Soma os lançamentos do pote, como aluguel e mercado. A pessoa decide quais despesas considera essenciais. |
 | Lazer | Quanto resta para despesas discricionárias? | Soma à parcela da renda todos os extras do mês. Exemplos de uso incluem restaurantes e jogos. |
-| Reservas | Quanto já separei para usar depois? | Permite consultar saldos, depositar e ativar ou desativar reservas. A página Reservas reúne também as exclusões pendentes. |
+| Planejamento | Quanto está guardado? | Mostra saldos acumulados de reservas e cofrinhos, metas e atalhos para a gestão. |
 | Recorrentes | O que será lançado nos próximos meses? | Reúne assinaturas e compras parceladas. O modelo define os próximos lançamentos. Cada parcela gerada é um lançamento próprio. |
-| Cofrinhos | Quanto falta para atingir cada meta? | Compara o valor guardado com o objetivo de cada compra planejada. |
 
 ## 2. Divisão da renda e investimento
 
@@ -96,6 +94,8 @@ Se outubro está selecionado e a fatura de novembro já venceu, o aviso identifi
 Cada recebimento tem valor, data e nota opcional. O valor entra integralmente em Lazer, fora da divisão da renda. Dessa forma, o extra mantém intacta a meta de investimento definida na abertura. Se sobrar, ele aumenta o investimento previsto pelo saldo de Lazer. Excluir um extra em mês aberto desfaz esse acréscimo.
 
 ## 5. Recorrentes e parcelas
+
+O **Comprometimento mensal ativo** soma os modelos aplicáveis ao mês do calendário por pote, independentemente do mês selecionado. Inclui assinaturas ativas sem categoria e exclui modelos inativos, categorias arquivadas e parcelas futuras ou vencidas. Em março, uma compra de quatro parcelas iniciada em janeiro está na posição 3/4. Apagar a entrada de março mantém o compromisso do modelo ativo. O indicador serve ao planejamento e evita descontar a mesma cobrança duas vezes.
 
 Ao criar um mês, o tracker gera uma entrada por modelo ativo aplicável. Se o dia escolhido não existir, usa o último dia do mês. Uma cobrança no dia 31 cai em 28 ou 29 de fevereiro. Modelos com categoria arquivada ficam de fora.
 

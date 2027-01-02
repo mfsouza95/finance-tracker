@@ -2,9 +2,7 @@ import { useState } from 'react'
 
 import { Statement } from '@/features/entries/Statement'
 import type { Scope } from '@/features/entries/statementRows'
-import { ActiveBankCard } from '@/features/funds/ActiveBankCard'
-import { BanksPanel } from '@/features/funds/BanksPanel'
-import { PiggySummaryCard } from '@/features/funds/PiggySummaryCard'
+import { PlanningCard } from '@/features/funds/PlanningCard'
 import { RecurringPanel } from '@/features/recurring/RecurringPanel'
 import { OpenMonthPrompt } from '@/features/months/OpenMonthPrompt'
 import { PaceSection } from '@/features/pace/PaceSection'
@@ -69,9 +67,7 @@ function DashboardMonth({ month }: { month: Month }) {
       <div className="dash-support">
         <MonthSummary month={month} />
         <RecurringPanel />
-        <ActiveBankCard month={month} />
-        <BanksPanel />
-        <PiggySummaryCard />
+        <PlanningCard />
       </div>
     </div>
   )

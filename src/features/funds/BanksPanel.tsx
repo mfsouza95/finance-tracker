@@ -1,8 +1,6 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
 import { Plus } from 'lucide-react'
 
-import { EmptyState } from '@/components/EmptyState'
 import { Money } from '@/components/Money'
 import { Button } from '@/components/ui/button'
 import {
@@ -20,61 +18,11 @@ import { useUserId } from '@/features/auth/useSession'
 import type { Fund } from './hooks'
 import {
   useCreateFund,
-  useFundBalances,
-  useFundSpendCounts,
-  useFunds,
   useUpdateFund,
 } from './hooks'
 import { CompleteFundDialog } from './CompleteFundDialog'
 import { DeleteFundDialog } from './DeleteFundDialog'
 import { DepositDialog } from './DepositDialog'
-
-// All live banks the user has, each with an active switch, deposit and
-// delete. Completed banks live in the month history and deletion-flagged
-// ones in the Excluídas section on /reservas — both are excluded here.
-// Active banks show up as "categories" when logging entries.
-export function BanksPanel() {
-  const { data: banks, isLoading } = useFunds('bank')
-  const { data: balances } = useFundBalances()
-  const { data: spendCounts } = useFundSpendCounts()
-  const live = (banks ?? []).filter(
-    (b) => b.completed_at === null && b.deleted_at === null,
-  )
-
-  return (
-    <section className="flex h-full flex-col gap-3 rounded-lg border border-border bg-card p-4">
-      <div className="flex items-center justify-between">
-        <h2 className="text-sm font-medium tracking-wide text-muted-foreground uppercase">
-          Reservas
-        </h2>
-        <Button variant="outline" size="sm" asChild>
-          <Link to="/reservas">Ver tudo</Link>
-        </Button>
-      </div>
-
-      {isLoading ? (
-        <p className="text-muted-foreground text-sm">Carregando…</p>
-      ) : !live.length ? (
-        <EmptyState
-          title="Sem reservas"
-          description="Crie uma reserva para guardar dinheiro fora dos potes."
-        />
-      ) : (
-        <ul className="flex min-h-0 flex-1 flex-col divide-y divide-border overflow-y-auto pr-1">
-          {live.map((b) => (
-            <li key={b.id}>
-              <BankRow
-                fund={b}
-                balance={balances?.[b.id] ?? 0}
-                hasSpends={(spendCounts?.[b.id] ?? 0) > 0}
-              />
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
-  )
-}
 
 export function BankRow({
   fund,

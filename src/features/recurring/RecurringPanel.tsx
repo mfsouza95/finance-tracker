@@ -37,12 +37,26 @@ const UNCAT_PREFIX = 'uncat:'
 // an unbounded one recurs forever. Progress is position-based, so skipped
 // or backfilled months never shift the numbering.
 export function RecurringPanel() {
-  const { data: templates, isLoading } = useRecurringTemplates()
-  const { data: categories } = useCategories()
+  const { data: templates, isLoading, isError } = useRecurringTemplates()
+  const { data: categories, isError: categoryError } = useCategories()
   const [createOpen, setCreateOpen] = useState(false)
   const [editing, setEditing] = useState<TemplateWithCategory | null>(null)
 
   const current = currentYearMonth()
+  const totals = { essential: 0, fun: 0 }
+  const archived = new Set(categories?.filter((c) => c.archived).map((c) => c.id))
+  const rows = (templates ?? []).map((t) => {
+    const index = installmentIndexAt(t, current.year, current.month)
+    const expired = t.first_year !== null && t.first_month !== null && t.installments_total !== null &&
+      current.year * 12 + current.month >= t.first_year * 12 + t.first_month + t.installments_total
+    const blocked = !!t.category_id && archived.has(t.category_id)
+    if (t.active && t.bucket && !blocked && !expired && index !== 0) totals[t.bucket] += t.amount_cents
+    const progress = index === null ? null
+      : expired ? 'Encerrada'
+      : index === 0 ? 'Futura'
+      : `${index}/${t.installments_total}`
+    return { t, progress, blocked }
+  })
 
   return (
     <section className="flex h-full flex-col gap-3 rounded-lg border border-border bg-card p-4">
@@ -85,6 +99,17 @@ export function RecurringPanel() {
           </DialogContent>
         )}
       </Dialog>
+      <div className="text-sm">
+        <p>Comprometimento mensal ativo · {monthLabel(current.year, current.month)}</p>
+        {isError || categoryError ? <p role="alert">Não foi possível carregar o compromisso.</p> : !templates || !categories ? (
+          <p role="status">Carregando…</p>
+        ) : (
+          <>
+            <Money cents={totals.essential + totals.fun} tone="neutral" size="lg" />
+            <p>Essencial <Money cents={totals.essential} tone="neutral" size="sm" /> · Lazer <Money cents={totals.fun} tone="neutral" size="sm" /></p>
+          </>
+        )}
+      </div>
       {isLoading ? (
         <p className="text-muted-foreground text-sm">Carregando…</p>
       ) : !templates?.length ? (
@@ -94,21 +119,15 @@ export function RecurringPanel() {
         />
       ) : (
         <ul className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto pr-1">
-          {templates.map((t) => {
-            const idx = installmentIndexAt(t, current.year, current.month)
-            return (
-              <TemplateRow
-                key={t.id}
-                template={t}
-                onEdit={() => setEditing(t)}
-                progress={
-                  idx !== null
-                    ? `${idx}/${t.installments_total}`
-                    : null
-                }
-              />
-            )
-          })}
+          {rows.map(({ t, progress, blocked }) => (
+            <TemplateRow
+              key={t.id}
+              template={t}
+              onEdit={() => setEditing(t)}
+              progress={progress}
+              blocked={blocked}
+            />
+          ))}
         </ul>
       )}
     </section>
@@ -119,10 +138,12 @@ function TemplateRow({
   template: t,
   onEdit,
   progress,
+  blocked,
 }: {
   template: TemplateWithCategory
   onEdit: () => void
   progress: string | null
+  blocked: boolean
 }) {
   const setActive = useSetTemplateActive()
   const payment = paymentSchema.safeParse(t.payment_method)
@@ -137,7 +158,7 @@ function TemplateRow({
         <span className="truncate text-sm font-medium">{t.label}</span>
         <Money cents={t.amount_cents} size="sm" tone="neutral" />
       </div>
-      <div className="mt-1 flex items-center justify-between gap-2">
+      <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
         <span className="text-muted-foreground text-xs">
           {t.bucket === 'essential' ? 'Essencial' : 'Lazer'} · {t.categories?.name ?? 'Sem categoria'} · dia {t.day_of_month}
           {payment.success && ` · ${paymentLabels[payment.data]}`}
@@ -148,6 +169,8 @@ function TemplateRow({
           {progress !== null && (
             <Badge variant={done ? 'secondary' : 'outline'}>{progress}</Badge>
           )}
+          {progress === null && <Badge variant="outline">Assinatura</Badge>}
+          {blocked && <Badge variant="outline">Arquivada</Badge>}
           {!t.active && <Badge variant="secondary">inativa</Badge>}
           <Button variant="ghost" size="icon-sm" onClick={onEdit} aria-label={`Editar ${t.label}`} title="Editar recorrente">
             <Pencil className="size-3.5" />

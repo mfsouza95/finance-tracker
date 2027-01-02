@@ -62,7 +62,7 @@ Etapa 03 validada e aprovada funcionalmente pelo proprietário. Commit local `c3
 
 ## Etapa 04 · Extrato e Métricas
 
-Etapa 04 validada e aprovada pelo proprietário. A composição visual segue transitória até a Etapa 05, com refinamentos previstos para a Etapa 06.
+Etapa 04 validada e aprovada pelo proprietário. Commit local `a882626` em `feat/ux-ui-redesign`. A composição visual segue transitória até a Etapa 05, com refinamentos previstos para a Etapa 06.
 
 - [x] A Home reúne os lançamentos do mês selecionado por data efetiva decrescente. O desempate usa `created_at` com precisão de microssegundos e depois `id`, ambos decrescentes. O extrato deriva uma nova lista e conserva a ordem de cadastro para os grupos analíticos.
 - [x] Os cards e os botões Todos, Essencial e Lazer compartilham a seleção. Repetir o clique no card volta a Todos. A troca de mês reinicia o filtro. **Ver todos em Métricas** abre `/metricas` com o mês compartilhado e o pote selecionado.
@@ -73,3 +73,17 @@ Etapa 04 validada e aprovada pelo proprietário. A composição visual segue tra
 - [x] Versionar as chaves das consultas ampliadas, mantendo prefixos de invalidação. As consultas paginam por intervalos estáveis e contagem exata para evitar truncamento pelo limite do PostgREST. Atualizar o guia, README, regras e roteiro de testes.
 - [x] `pnpm typecheck`, `pnpm lint`, `pnpm test` e `pnpm build` passaram. A suíte passou de 69 para 75 testes em nove arquivos. Os novos testes cobrem ordenação, filtros, depósitos, saídas, paginação, grupos arquivados e estados de mês. `supabase db reset --local` e `supabase test db --local` passaram na instância descartável `qa-0yneyn3e`, porta 56322, com 263 testes em 20 arquivos. A instância e o diretório temporário foram removidos.
 - [x] Validação do proprietário recebida.
+
+## Etapa 05 · Visão do mês, Recorrentes e Planejamento
+
+Etapa 05 validada e aprovada pelo proprietário.
+
+- A Home reúne seis componentes. Visão do mês destaca a previsão em aberto e o realizado após o fechamento. A comparação com a meta usa a previsão. Os controles de ajuste, extras, fechamento e reabertura continuam disponíveis.
+- Recorrentes mostra o compromisso ativo do mês do calendário por pote e no total, com a lista individual e gestão. Modelos inativos, arquivados ou fora da janela ficam fora do indicador. O cálculo é informativo.
+- Planejamento reúne saldos acumulados, estados e progresso das metas. Reservas e Cofrinhos concentram a gestão. O extrato mantém as ações elegíveis de lançamentos.
+- Typecheck, lint, build e 78 testes em dez arquivos passaram. Os três novos testes de renderização cobrem elegibilidade dos modelos, previsão negativa e realizado, metas e atalhos. A primeira execução do teste de resumo usou cache vencido. A fixture agora mantém os dados válidos durante a renderização. Escopo TSX e Markdown, conforme filtro de UI do CI.
+- Validação do proprietário recebida. A verificação automatizada usou dados em memória.
+
+## Pendência para a Etapa 06
+
+Conferir e corrigir o alinhamento vertical das pílulas e dos valores monetários no extrato unificado, inclusive com nomes longos e linhas quebradas. A etapa aguarda autorização.
