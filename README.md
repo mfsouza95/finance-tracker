@@ -8,7 +8,7 @@ Consulte as [regras de negócio](docs/BUSINESS_RULES.md) para entender cada pain
 
 1. Entre com e-mail e senha, link por e-mail ou Google. Abra o mês com a renda líquida e, se quiser, informe o fechamento da fatura e o dia do pagamento.
 2. Confira a divisão inicial de 50/30/20. Em **Ajustar mês**, escolha outro preset ou informe três percentuais inteiros que somem 100.
-3. Em **Lançar gasto**, escolha o pote ou a categoria, informe o valor e selecione Pix, Débito ou Crédito. A data da compra pode ficar fora do mês escolhido.
+3. Em **Lançar gasto**, confira o mês, informe o valor, escolha o pote, a categoria ou uma reserva ativa e selecione Pix, Débito ou Crédito. Digite o valor a partir dos centavos. Por exemplo, `2590` vira R$ 25,90. Ao colar, use o valor em reais, como `25,90`. A data da compra pode ficar fora do mês escolhido.
 4. Cadastre assinaturas e compras parceladas em **Recorrentes**. Use o lápis para alterar o pote, a categoria ou o pagamento. Desmarque a atualização dos meses abertos se quiser aplicar a mudança só a lançamentos futuros.
 5. Ao fechar o mês, confira o investimento previsto e confirme quanto investiu de fato. Para corrigir um mês fechado, reabra-o e feche novamente depois dos ajustes.
 
@@ -16,9 +16,9 @@ Consulte as [regras de negócio](docs/BUSINESS_RULES.md) para entender cada pain
 
 | Tela | O que você encontra |
 | --- | --- |
-| Mês (`/`) | Resumo, Ritmo, Reserva ativa, Essencial, Lazer, Reservas, Recorrentes e Cofrinhos. Expanda uma categoria para ver os lançamentos mais recentes e editar a descrição e a forma de pagamento de cada um. |
-| Métricas (`/metricas`) | Total gasto e divisão por pagamento. O seletor mostra os meses já cadastrados, abertos e fechados. Lançamentos sem método aparecem em **Não informado**. |
-| Reservas (`/reservas`) | Depósitos, ativação, conclusão e recuperação de reservas com exclusão pendente. |
+| Mês (`/`) | Essencial e Lazer mostram o saldo e o Ritmo diário e semanal. Expanda **Ritmo total** para consultar os valores combinados. A região de apoio reúne Visão do mês, Recorrentes e Planejamento. Selecione um pote para filtrar o extrato por data de pagamento. Expanda o lançamento para consultar os detalhes e as ações disponíveis. |
+| Métricas (`/metricas`) | Extrato completo com busca e filtros, grupos por categoria e totais por pagamento. Em mês aberto, use **Gerenciar categorias** no pote correspondente para criar, arquivar ou restaurar categorias. O seletor mostra os meses já cadastrados, abertos e fechados. Lançamentos sem método aparecem em **Não informado**. |
+| Reservas (`/reservas`) | Extratos, depósitos, ativação, conclusão e recuperação de reservas com exclusão pendente. |
 | Cofrinhos (`/cofrinhos`) | Valores separados para objetivos de compra e progresso de cada meta. |
 | Histórico (`/historico`) | Resumos dos meses fechados e movimentações das reservas concluídas. |
 
@@ -29,7 +29,7 @@ Com R$ 5.000 de renda e divisão 50/30/20, o mês começa com R$ 2.500 para Esse
 - **Saldo dos potes.** Cada gasto reduz o saldo do pote. Categorias organizam as compras e não têm limites próprios. Gastos acima do orçamento reduzem o investimento previsto.
 - **Reservas e cofrinhos.** O depósito já conta como gasto do pote. Usar o saldo de uma reserva ativa não cobra o orçamento pela segunda vez. Métricas segue o mesmo critério do Resumo.
 - **Ritmo.** Acompanha o mês aberto mais recente, com referências diárias e semanais. O prazo é o fechamento da fatura ou, na ausência dele, o fim do mês. **Recalcular** redistribui o saldo e reinicia a contagem do período. Depósitos reduzem o saldo disponível, mas ficam fora do consumo diário e semanal.
-- **Datas.** O mês é escolhido por quem lança o gasto. A data da fatura não fecha o mês automaticamente. Depósitos e transferências de saldo de reservas para extras usam o mês aberto mais recente.
+- **Datas.** O cabeçalho mostra o estado e as datas do mês selecionado. O aviso da fatura acompanha o último mês aberto e identifica esse mês quando a seleção é diferente. O fechamento é manual. Depósitos e transferências de saldo de reservas para extras usam o mês aberto mais recente.
 
 ## Desenvolvimento local
 

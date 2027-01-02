@@ -1,10 +1,12 @@
-import { ActiveBankCard } from '@/features/funds/ActiveBankCard'
-import { BanksPanel } from '@/features/funds/BanksPanel'
-import { PiggySummaryCard } from '@/features/funds/PiggySummaryCard'
+import { useState } from 'react'
+
+import { Statement } from '@/features/entries/Statement'
+import type { Scope } from '@/features/entries/statementRows'
+import { PlanningCard } from '@/features/funds/PlanningCard'
 import { RecurringPanel } from '@/features/recurring/RecurringPanel'
 import { OpenMonthPrompt } from '@/features/months/OpenMonthPrompt'
-import { PaceCard } from '@/features/pace/PaceCard'
-import { useMonth } from '@/features/months/hooks'
+import { PaceSection } from '@/features/pace/PaceSection'
+import { useMonth, type Month } from '@/features/months/hooks'
 import { useSelectedMonth } from '@/features/months/selectedMonth'
 
 import { BucketPanel } from './BucketPanel'
@@ -30,36 +32,42 @@ export function Dashboard() {
     return <OpenMonthPrompt />
   }
 
-  // One 6-col grid (see .dash-grid in index.css): rows 1/3 hold three
-  // 2-col pods, the middle row holds two 3-col pods. Row heights follow
-  // --dash-mid; below 1500px the grid collapses to equal columns with
-  // auto heights. Pod order is fixed: Resumo, Ritmo, Reserva ativa /
-  // Essencial, Lazer / Reservas, Recorrentes, Cofrinhos.
+  return <DashboardMonth key={month.id} month={month} />
+}
+
+function DashboardMonth({ month }: { month: Month }) {
+  const [scope, setScope] = useState<Scope>('all')
   return (
-    <div className="dash-grid flex-1">
-      <div className="dash-pod">
+    <div className="dash-grid">
+      <div className="dash-main">
+        <PaceSection viewedMonth={month}>
+          {(pace) => (
+            <>
+              <BucketPanel
+                month={month}
+                bucket="essential"
+                title="Essencial"
+                pace={pace('essential')}
+                selected={scope === 'essential'}
+                onToggle={() => setScope(scope === 'essential' ? 'all' : 'essential')}
+              />
+              <BucketPanel
+                month={month}
+                bucket="fun"
+                title="Lazer"
+                pace={pace('fun')}
+                selected={scope === 'fun'}
+                onToggle={() => setScope(scope === 'fun' ? 'all' : 'fun')}
+              />
+            </>
+          )}
+        </PaceSection>
+        <Statement month={month} scope={scope} onScopeChange={setScope} />
+      </div>
+      <div className="dash-support">
         <MonthSummary month={month} />
-      </div>
-      <div className="dash-pod">
-        <PaceCard viewedMonth={month} />
-      </div>
-      <div className="dash-pod">
-        <ActiveBankCard month={month} />
-      </div>
-      <div className="dash-pod dash-pod--wide">
-        <BucketPanel month={month} bucket="essential" title="Essencial" />
-      </div>
-      <div className="dash-pod dash-pod--wide">
-        <BucketPanel month={month} bucket="fun" title="Lazer" />
-      </div>
-      <div className="dash-pod">
-        <BanksPanel />
-      </div>
-      <div className="dash-pod">
         <RecurringPanel />
-      </div>
-      <div className="dash-pod">
-        <PiggySummaryCard />
+        <PlanningCard />
       </div>
     </div>
   )

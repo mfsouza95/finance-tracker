@@ -101,9 +101,9 @@ function PiggyRow({ fund, saved }: { fund: Fund; saved: number }) {
         </Button>
         <DeleteFundDialog fund={fund} balance={saved} hasSpends={false} />
       </div>
-      <div className="h-1.5 overflow-hidden rounded-full bg-input">
+      <div className="h-1.5 overflow-hidden rounded-full bg-muted">
         <div
-          className="h-full bg-positive transition-all"
+          className="h-full bg-positive motion-safe:transition-[width] duration-150"
           style={{ width: `${pct}%` }}
         />
       </div>

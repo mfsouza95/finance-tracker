@@ -34,7 +34,7 @@ export function ResetPasswordPage({ onDone }: { onDone: () => void }) {
     <main className="flex min-h-svh items-center justify-center bg-background px-4">
       <div className="w-full max-w-sm rounded-2xl border bg-card p-8 shadow-sm">
         <div className="mb-6 space-y-1 text-center">
-          <p className="text-xs font-medium uppercase tracking-widest text-primary">
+          <p className="text-xs font-medium uppercase tracking-widest text-brand-text">
             finance tracker
           </p>
           <h1 className="text-xl font-semibold tracking-tight">Nova senha</h1>

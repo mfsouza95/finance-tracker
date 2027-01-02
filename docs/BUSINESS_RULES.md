@@ -6,18 +6,17 @@ Este guia descreve o comportamento atual. Para instalar e rodar o app, veja o [R
 
 ## 1. Potes e painéis
 
-Um **pote** é uma parte da renda. Um **painel** é um cartão da tela. O orçamento tem três potes e o painel principal tem oito cartões. Investimento aparece no Resumo porque é uma meta calculada, sem categorias de consumo próprias.
+Um **pote** é uma parte da renda. Um **painel** é um cartão da tela. O orçamento tem três potes e a Home reúne Essencial, Lazer e o extrato, com três cartões de apoio e o Ritmo integrado aos potes. Visão do mês destaca a previsão e sua diferença para a meta inicial. Após o fechamento, destaca o valor confirmado e mantém a comparação da previsão com a meta.
 
 | Painel | Pergunta que responde | Como interpretar |
 | --- | --- | --- |
 | Resumo | Como está o mês selecionado? | Compara renda, extras, orçamento disponível, gastos e previsão de investimento. Permite ajustar ou fechar o mês. |
-| Ritmo | Quanto ainda posso gastar hoje e nesta semana? | Usa o mês aberto mais recente e o prazo da fatura. Pode ficar negativo mesmo quando ainda há saldo no mês. |
-| Reserva ativa | Quanto resta para uma ocasião específica? | Mostra o saldo acumulado da reserva e os gastos pagos por ela no mês selecionado. As setas alternam entre reservas ativas. |
+| Lançamentos recentes | O que foi registrado no mês? | Agrupa por data efetiva. Os filtros dos potes alteram apenas a lista. |
+| Ritmo nos potes | Quanto ainda posso gastar hoje e nesta semana? | Usa o mês aberto mais recente e o prazo da fatura. Pode ficar negativo mesmo quando ainda há saldo no mês. |
 | Essencial | Quanto resta para despesas prioritárias? | Soma os lançamentos do pote, como aluguel e mercado. A pessoa decide quais despesas considera essenciais. |
 | Lazer | Quanto resta para despesas discricionárias? | Soma à parcela da renda todos os extras do mês. Exemplos de uso incluem restaurantes e jogos. |
-| Reservas | Quanto já separei para usar depois? | Permite consultar saldos, depositar e ativar ou desativar reservas. A página Reservas reúne também as exclusões pendentes. |
+| Planejamento | Quanto está guardado? | Mostra saldos acumulados de reservas e cofrinhos, metas e atalhos para a gestão. |
 | Recorrentes | O que será lançado nos próximos meses? | Reúne assinaturas e compras parceladas. O modelo define os próximos lançamentos. Cada parcela gerada é um lançamento próprio. |
-| Cofrinhos | Quanto falta para atingir cada meta? | Compara o valor guardado com o objetivo de cada compra planejada. |
 
 ## 2. Divisão da renda e investimento
 
@@ -74,14 +73,19 @@ O mês é o orçamento ao qual o lançamento pertence. A data de pagamento regis
 
 Se outubro continua aberto em 2 de novembro e novembro ainda não foi aberto, outubro continua recebendo os depósitos. Se novembro também estiver aberto, os depósitos vão para novembro, mesmo ao visualizar outubro. Reabrir setembro não muda esse destino.
 
-A data da fatura orienta o Ritmo e o aviso dispensável. O aviso aparece quando faltam até 10 dias, muda de urgência aos 5 e aos 3 dias e também informa o atraso. O dia de pagamento é informativo. Nenhuma dessas datas fecha o mês automaticamente.
+O cabeçalho mostra o estado do mês selecionado e as datas disponíveis de fatura e salário. O aviso dispensável acompanha a fatura do último mês aberto, que também orienta o Ritmo. Aparece quando faltam até 10 dias, muda de urgência aos 5 e aos 3 dias e informa o atraso. Dispensar o aviso mantém as datas visíveis. O dia de pagamento é informativo. Nenhuma dessas datas fecha o mês automaticamente.
+
+Se outubro está selecionado e a fatura de novembro já venceu, o aviso identifica novembro e oferece **Ver mês aberto**. O atalho seleciona novembro na Home. O fechamento é manual e a confirmação identifica o mês que será encerrado.
 
 ## 4. Categorias, lançamentos e pagamentos
 
 - Cada compra ocupa uma linha própria. O grupo mostra a soma e a quantidade de lançamentos. Expandir o grupo revela as linhas individuais.
 - A categoria determina o pote. Para lançar sem categoria, escolha **Sem categoria** em Essencial ou Lazer. O limite pertence ao pote inteiro.
 - Depois de receber lançamentos, a categoria mantém seu pote. Arquivá-la remove a opção de novos lançamentos e preserva os valores registrados. Os totais continuam incluindo os gastos históricos.
-- A compra cadastrada por último aparece primeiro e leva seu grupo ao topo, mesmo com data retroativa. Categorias ativas sem gastos ficam por último em ordem alfabética. Editar a nota não muda essa ordem.
+- Na Home e no extrato de Métricas, a data de pagamento mais recente vem primeiro. Empates usam data e hora de cadastro e depois ID, ambos em ordem decrescente. Uma compra registrada hoje com pagamento há três dias aparece no grupo de três dias atrás, mesmo fora do calendário do mês selecionado.
+- Em Métricas, o grupo da categoria com o cadastro mais recente vem primeiro. O exemplo retroativo leva o grupo ao topo. Editar a nota não muda nenhuma das ordens. Categorias arquivadas com gastos continuam visíveis. Categorias ativas sem gastos ficam por último em ordem alfabética.
+- **Todos** inclui saídas de reserva com origem não identificada. A linha recolhida identifica a reserva quando disponível. Ao expandir, aparece a indicação **origem não identificada**. O vínculo e o meio de pagamento não distinguem uma compra de um ajuste. A identificação neutra preserva a consulta sem acrescentar valores aos potes, ao Ritmo ou aos totais de Métricas. Depósitos permanecem no pote de origem, mesmo após a remoção do vínculo.
+- O extrato de Métricas permite buscar e filtrar. Os totais por categoria e pagamento continuam referentes ao mês inteiro. Em mês aberto, a gestão de categorias fica junto dos grupos por pote.
 - Em mês aberto, o lápis do lançamento altera a descrição e a forma de pagamento apenas daquele lançamento. A troca redistribui o gasto em Métricas quando ele pertence a um bucket. Não altera o total, o modelo recorrente nem outras parcelas. Deixar o texto vazio remove a descrição. O lápis em **Recorrentes** edita o modelo, com alcance diferente.
 - Todo novo gasto manual exige Pix, Débito ou Crédito. O meio de pagamento classifica o gasto. Ele não determina o pote, o vencimento da fatura nem o número de parcelas.
 
@@ -90,6 +94,8 @@ A data da fatura orienta o Ritmo e o aviso dispensável. O aviso aparece quando 
 Cada recebimento tem valor, data e nota opcional. O valor entra integralmente em Lazer, fora da divisão da renda. Dessa forma, o extra mantém intacta a meta de investimento definida na abertura. Se sobrar, ele aumenta o investimento previsto pelo saldo de Lazer. Excluir um extra em mês aberto desfaz esse acréscimo.
 
 ## 5. Recorrentes e parcelas
+
+O **Comprometimento mensal ativo** soma os modelos aplicáveis ao mês do calendário por pote, independentemente do mês selecionado. Inclui assinaturas ativas sem categoria e exclui modelos inativos, categorias arquivadas e parcelas futuras ou vencidas. Em março, uma compra de quatro parcelas iniciada em janeiro está na posição 3/4. Apagar a entrada de março mantém o compromisso do modelo ativo. O indicador serve ao planejamento e evita descontar a mesma cobrança duas vezes.
 
 Ao criar um mês, o tracker gera uma entrada por modelo ativo aplicável. Se o dia escolhido não existir, usa o último dia do mês. Uma cobrança no dia 31 cai em 28 ou 29 de fevereiro. Modelos com categoria arquivada ficam de fora.
 
@@ -137,7 +143,9 @@ Na exclusão pendente, o saldo restante vira extra do mês que efetiva a exclus�
 
 ## 7. Ritmo diário e semanal
 
-O Ritmo distribui o saldo disponível pelo tempo restante. Calcula referências independentes para o total, Essencial e Lazer. O cartão destaca o total diário e semanal e mostra os valores diários de cada pote.
+O Ritmo distribui o saldo disponível pelo tempo restante. Calcula referências independentes para o total, Essencial e Lazer. Cada pote mostra quanto resta hoje e na semana. **Ritmo total** expande os valores combinados. O botão **Recalcular ritmo** atualiza os três escopos juntos.
+
+Se outubro está selecionado e novembro é o último mês aberto, os saldos e o consumo dos potes são de outubro. O Ritmo identifica novembro nos dois cartões e o recálculo usa novembro. Sem mês aberto, o Ritmo fica indisponível. O percentual de consumo pode ultrapassar 100%. Com orçamento zero, a tela mostra **Sem orçamento** e preserva o saldo e o gasto em reais.
 
 1. O prazo é a data de fechamento da fatura ou, se estiver vazia, o último dia do mês do orçamento. O cálculo inclui hoje e o dia final. Se o prazo já passou, considera pelo menos um dia.
 2. A referência diária divide o saldo pelos dias restantes. A semanal conta as semanas a partir da segunda-feira atual até o prazo, contando uma semana parcial como inteira. Ambas arredondam o resultado para baixo em centavos.

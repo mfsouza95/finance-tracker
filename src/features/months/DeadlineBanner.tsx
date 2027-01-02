@@ -1,52 +1,96 @@
-import { useState } from 'react'
-import { X } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { CalendarClock, CircleAlert, TriangleAlert, X } from 'lucide-react'
+import { Link } from 'react-router-dom'
 
 import { Button } from '@/components/ui/button'
-import { daysUntilISO } from '@/lib/dates'
+import { daysUntilISO, formatISODateShort, monthLabel, toISODate } from '@/lib/dates'
 
-import { useLatestOpenMonth } from './hooks'
+import { CloseMonthDialog } from './CloseMonthDialog'
+import { useLatestOpenMonth, type Month } from './hooks'
+import { MonthTotals } from './MonthTotals'
+import { useSelectedMonth } from './selectedMonth'
 
-// Fatura deadline nudge for the latest open month — informational only, the
-// month is never forced to close. Shows once per page load when the
-// deadline is 10 days out or past; X dismisses in memory (reappears on the
-// next load). <=10d warning, <=5d caution, <=3d or overdue negative.
-export function DeadlineBanner() {
-  const { data: month } = useLatestOpenMonth()
+export function DeadlineBanner({ selectedMonth }: { selectedMonth: Month | null | undefined }) {
+  const { data: latest } = useLatestOpenMonth()
+  const { navigate } = useSelectedMonth()
   const [dismissed, setDismissed] = useState(false)
-  if (dismissed || !month?.closes_on) return null
+  const [today, setToday] = useState(() => new Date())
+  const deadline = latest?.closes_on
 
-  const daysLeft = daysUntilISO(month.closes_on)
-  if (daysLeft > 10) return null
+  useEffect(() => {
+    if (!deadline || dismissed) return
+    const refresh = () => {
+      const now = new Date()
+      setToday((previous) => toISODate(previous) === toISODate(now) ? previous : now)
+    }
+    refresh()
+    const timer = window.setInterval(refresh, 30_000)
+    window.addEventListener('focus', refresh)
+    return () => {
+      window.clearInterval(timer)
+      window.removeEventListener('focus', refresh)
+    }
+  }, [deadline, dismissed])
 
-  const severity =
-    daysLeft <= 3 ? 'negative' : daysLeft <= 5 ? 'caution' : 'warning'
-  const tone = {
-    warning: 'border-warning bg-warning text-warning-foreground',
-    caution: 'border-caution bg-caution text-caution-foreground',
-    negative: 'border-negative bg-negative text-negative-foreground',
-  }[severity]
+  const daysLeft = deadline ? daysUntilISO(deadline, today) : null
+  const showNotice = !dismissed && daysLeft !== null && daysLeft <= 10
+  const hasDates = selectedMonth?.closes_on || selectedMonth?.payday_on
+  if (!hasDates && !showNotice) return null
 
-  const text =
-    daysLeft < 0
-      ? `A fatura fechou há ${-daysLeft} ${pluralDia(-daysLeft)} — feche quando quiser`
-      : daysLeft === 0
-        ? 'A fatura fecha hoje'
-        : `A fatura fecha em ${daysLeft} ${pluralDia(daysLeft)}`
+  const urgent = daysLeft !== null && daysLeft <= 3
+  const attention = daysLeft !== null && daysLeft <= 5
+  const Icon = urgent ? TriangleAlert : attention ? CircleAlert : CalendarClock
+  const tone = urgent
+    ? 'font-semibold text-negative'
+    : attention
+      ? 'font-medium text-attention'
+      : 'text-muted-foreground'
+  const sameMonth = latest?.id === selectedMonth?.id && selectedMonth?.status === 'open'
 
   return (
-    <div
-      role="status"
-      className={`absolute bottom-4 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 rounded-lg border px-4 py-2 text-sm font-medium shadow-lg ${tone}`}
-    >
-      <span>{text}</span>
-      <Button
-        variant="ghost"
-        size="icon-sm"
-        aria-label="Dispensar aviso"
-        onClick={() => setDismissed(true)}
-      >
-        <X className="size-3.5" />
-      </Button>
+    <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 border-t py-2 text-sm">
+      {selectedMonth && hasDates && (
+        <div className="flex flex-wrap justify-center gap-x-4 text-xs text-muted-foreground tabular-nums">
+          {selectedMonth.closes_on && <span>Fatura {formatISODateShort(selectedMonth.closes_on)}</span>}
+          {selectedMonth.payday_on && <span>Salário {formatISODateShort(selectedMonth.payday_on)}</span>}
+        </div>
+      )}
+      {showNotice && latest && (
+        <div className="flex min-w-0 flex-wrap items-center justify-center gap-2">
+          <p role="status" className={`flex items-center gap-2 ${tone}`}>
+            <Icon className="size-4 shrink-0" aria-hidden="true" />
+            <span>
+              {!sameMonth && `${monthLabel(latest.year, latest.month)} · `}
+              {daysLeft < 0
+                ? `Fatura fechada há ${-daysLeft} ${pluralDia(-daysLeft)} · mês aberto`
+                : daysLeft === 0
+                  ? 'A fatura fecha hoje'
+                  : `A fatura fecha em ${daysLeft} ${pluralDia(daysLeft)}`}
+            </span>
+          </p>
+          {daysLeft < 0 && (
+            sameMonth ? (
+              <MonthTotals month={selectedMonth}>
+                {({ expected, ready }) => (
+                  <CloseMonthDialog
+                    key={selectedMonth.id}
+                    month={selectedMonth}
+                    expected={expected}
+                    disabled={!ready}
+                  />
+                )}
+              </MonthTotals>
+            ) : (
+              <Button asChild variant="outline" size="sm">
+                <Link to="/" onClick={() => navigate(latest.year, latest.month)}>Ver mês aberto</Link>
+              </Button>
+            )
+          )}
+          <Button variant="ghost" size="icon-sm" aria-label="Dispensar aviso" onClick={() => setDismissed(true)}>
+            <X className="size-4" />
+          </Button>
+        </div>
+      )}
     </div>
   )
 }

@@ -83,9 +83,9 @@ export function DepositDialog({ fund }: { fund: Fund }) {
           <Plus className="size-3.5" />
         </Button>
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent className="grid-cols-1 max-h-[90dvh] overflow-y-auto break-words">
         <DialogHeader>
-          <DialogTitle>Depositar em {fund.name}</DialogTitle>
+          <DialogTitle className="pr-8">Depositar em {fund.name}</DialogTitle>
           <DialogDescription>
             {month
               ? `O valor sai dos potes de ${monthLabel(month.year, month.month)} e vai para ${fund.name}.`
@@ -120,7 +120,7 @@ export function DepositDialog({ fund }: { fund: Fund }) {
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           <div className="flex flex-col gap-1.5">
             <label htmlFor="dep-date" className="text-sm font-medium">
               Data

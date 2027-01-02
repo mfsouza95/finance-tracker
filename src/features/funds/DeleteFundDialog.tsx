@@ -58,7 +58,7 @@ export function DeleteFundDialog({
           <Trash2 className="size-3.5" />
         </Button>
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent className="grid-cols-1 max-h-[90dvh] overflow-y-auto break-words">
         <DialogHeader>
           <DialogTitle>Excluir {kindLabel}</DialogTitle>
           <DialogDescription>

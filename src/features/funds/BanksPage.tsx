@@ -50,12 +50,14 @@ export function BanksPage() {
         ) : (
           <ul className="flex flex-col divide-y divide-border">
             {live.map((b) => (
-              <BankRow
-                key={b.id}
-                fund={b}
-                balance={balances?.[b.id] ?? 0}
-                hasSpends={(spendCounts?.[b.id] ?? 0) > 0}
-              />
+              <li key={b.id}>
+                <BankRow
+                  fund={b}
+                  balance={balances?.[b.id] ?? 0}
+                  hasSpends={(spendCounts?.[b.id] ?? 0) > 0}
+                />
+                <FundHistoryRow fund={b} />
+              </li>
             ))}
           </ul>
         )}

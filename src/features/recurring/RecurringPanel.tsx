@@ -37,17 +37,31 @@ const UNCAT_PREFIX = 'uncat:'
 // an unbounded one recurs forever. Progress is position-based, so skipped
 // or backfilled months never shift the numbering.
 export function RecurringPanel() {
-  const { data: templates, isLoading } = useRecurringTemplates()
-  const { data: categories } = useCategories()
+  const { data: templates, isLoading, isError } = useRecurringTemplates()
+  const { data: categories, isError: categoryError } = useCategories()
   const [createOpen, setCreateOpen] = useState(false)
   const [editing, setEditing] = useState<TemplateWithCategory | null>(null)
 
   const current = currentYearMonth()
+  const totals = { essential: 0, fun: 0 }
+  const archived = new Set(categories?.filter((c) => c.archived).map((c) => c.id))
+  const rows = (templates ?? []).map((t) => {
+    const index = installmentIndexAt(t, current.year, current.month)
+    const expired = t.first_year !== null && t.first_month !== null && t.installments_total !== null &&
+      current.year * 12 + current.month >= t.first_year * 12 + t.first_month + t.installments_total
+    const blocked = !!t.category_id && archived.has(t.category_id)
+    if (t.active && t.bucket && !blocked && !expired && index !== 0) totals[t.bucket] += t.amount_cents
+    const progress = index === null ? null
+      : expired ? 'Encerrada'
+      : index === 0 ? 'Futura'
+      : `${index}/${t.installments_total}`
+    return { t, progress, blocked }
+  })
 
   return (
     <section className="flex h-full flex-col gap-3 rounded-lg border border-border bg-card p-4">
       <div className="flex items-center justify-between">
-        <h2 className="text-sm font-medium tracking-wide text-muted-foreground uppercase">
+        <h2 className="text-base font-semibold">
           Recorrentes
         </h2>
         <Dialog open={createOpen} onOpenChange={setCreateOpen}>
@@ -57,7 +71,7 @@ export function RecurringPanel() {
               Novo
             </Button>
           </DialogTrigger>
-          <DialogContent>
+          <DialogContent className="grid-cols-1 max-h-[90dvh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle>Novo recorrente</DialogTitle>
               <DialogDescription>
@@ -76,7 +90,7 @@ export function RecurringPanel() {
 
       <Dialog open={!!editing} onOpenChange={(open) => { if (!open) setEditing(null) }}>
         {editing && (
-          <DialogContent className="max-h-[90dvh] overflow-y-auto">
+          <DialogContent className="grid-cols-1 max-h-[90dvh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle>Editar recorrente</DialogTitle>
               <DialogDescription className="break-words">{editing.label}</DialogDescription>
@@ -85,6 +99,17 @@ export function RecurringPanel() {
           </DialogContent>
         )}
       </Dialog>
+      <div className="text-sm">
+        <p>Comprometimento mensal ativo · {monthLabel(current.year, current.month)}</p>
+        {isError || categoryError ? <p role="alert">Não foi possível carregar o compromisso.</p> : !templates || !categories ? (
+          <p role="status">Carregando…</p>
+        ) : (
+          <>
+            <Money cents={totals.essential + totals.fun} tone="neutral" size="xl" />
+            <p>Essencial <Money cents={totals.essential} tone="neutral" size="sm" /> · Lazer <Money cents={totals.fun} tone="neutral" size="sm" /></p>
+          </>
+        )}
+      </div>
       {isLoading ? (
         <p className="text-muted-foreground text-sm">Carregando…</p>
       ) : !templates?.length ? (
@@ -93,22 +118,16 @@ export function RecurringPanel() {
           description="Assinaturas e parcelas geram entradas automaticamente ao abrir o mês."
         />
       ) : (
-        <ul className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto pr-1">
-          {templates.map((t) => {
-            const idx = installmentIndexAt(t, current.year, current.month)
-            return (
-              <TemplateRow
-                key={t.id}
-                template={t}
-                onEdit={() => setEditing(t)}
-                progress={
-                  idx !== null
-                    ? `${idx}/${t.installments_total}`
-                    : null
-                }
-              />
-            )
-          })}
+        <ul className="flex min-h-0 flex-1 flex-col divide-y divide-border/60 overflow-y-auto pr-1">
+          {rows.map(({ t, progress, blocked }) => (
+            <TemplateRow
+              key={t.id}
+              template={t}
+              onEdit={() => setEditing(t)}
+              progress={progress}
+              blocked={blocked}
+            />
+          ))}
         </ul>
       )}
     </section>
@@ -119,10 +138,12 @@ function TemplateRow({
   template: t,
   onEdit,
   progress,
+  blocked,
 }: {
   template: TemplateWithCategory
   onEdit: () => void
   progress: string | null
+  blocked: boolean
 }) {
   const setActive = useSetTemplateActive()
   const payment = paymentSchema.safeParse(t.payment_method)
@@ -131,23 +152,25 @@ function TemplateRow({
 
   return (
     <li
-      className={`rounded-lg border border-border bg-card p-3 ${!t.active ? 'opacity-50' : ''}`}
+      className="py-2"
     >
       <div className="flex items-baseline justify-between gap-2">
-        <span className="truncate text-sm font-medium">{t.label}</span>
-        <Money cents={t.amount_cents} size="sm" tone="negative" />
+        <span className="break-words min-w-0 text-sm font-medium">{t.label}</span>
+        <Money cents={t.amount_cents} size="sm" tone="neutral" />
       </div>
-      <div className="mt-1 flex items-center justify-between gap-2">
-        <span className="text-muted-foreground text-xs">
-          {t.bucket === 'essential' ? 'Essencial' : 'Lazer'} · {t.categories?.name ?? 'Sem categoria'} · dia {t.day_of_month}
+      <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
+        <span className="min-w-0 break-words text-muted-foreground text-xs">
+          <Badge variant={t.bucket === 'essential' ? 'essential' : 'fun'}>{t.bucket === 'essential' ? 'Essencial' : 'Lazer'}</Badge> · {t.categories?.name ?? 'Sem categoria'} · dia {t.day_of_month}
           {payment.success && ` · ${paymentLabels[payment.data]}`}
           {progress !== null &&
             ` · desde ${monthLabel(t.first_year!, t.first_month!)}`}
         </span>
-        <span className="flex items-center gap-1.5">
+        <span className="flex flex-wrap items-center gap-1.5">
           {progress !== null && (
             <Badge variant={done ? 'secondary' : 'outline'}>{progress}</Badge>
           )}
+          {progress === null && <Badge variant="outline">Assinatura</Badge>}
+          {blocked && <Badge variant="outline">Arquivada</Badge>}
           {!t.active && <Badge variant="secondary">inativa</Badge>}
           <Button variant="ghost" size="icon-sm" onClick={onEdit} aria-label={`Editar ${t.label}`} title="Editar recorrente">
             <Pencil className="size-3.5" />
@@ -155,7 +178,7 @@ function TemplateRow({
           <Button
             variant="ghost"
             size="sm"
-            className="h-6 px-2 text-xs"
+            className="h-7 px-2 text-xs"
             onClick={() =>
               setActive.mutate({ templateId: t.id, active: !t.active })
             }
@@ -178,7 +201,7 @@ function EditTemplateForm({ template, categories, onDone }: {
   const [category, setCategory] = useState(template.category_id ?? '')
   const [payment, setPayment] = useState(template.payment_method ?? '')
   const [applyOpen, setApplyOpen] = useState(true)
-  const selectStyle = 'mt-1 h-9 w-full rounded-md border border-input bg-background px-2'
+  const selectStyle = 'mt-1 h-9 w-full rounded-md border border-control-border bg-control enabled:hover:bg-control-hover disabled:opacity-50 px-2'
 
   return (
     <form className="flex flex-col gap-3" onSubmit={(event) => {
@@ -356,7 +379,7 @@ function CreateTemplateForm({
         </label>
         <select
           id="tpl-category"
-          className="border-input bg-background h-9 rounded-md border px-3 text-sm"
+          className="min-w-0 max-w-full border-control-border bg-control enabled:hover:bg-control-hover disabled:opacity-50 h-9 rounded-md border px-3 text-sm"
           value={categoryId}
           onChange={(e) => setCategoryId(e.target.value)}
         >
@@ -384,7 +407,7 @@ function CreateTemplateForm({
         </select>
       </div>
 
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         <div className="flex flex-col gap-1.5">
           <label htmlFor="tpl-installments" className="text-sm font-medium">
             Parcelas (opcional)
